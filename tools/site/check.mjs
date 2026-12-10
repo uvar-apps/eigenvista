@@ -303,9 +303,9 @@ assert.equal(
 assert.equal(application.publishedVersion, release.version);
 assert(html.get("index.html").includes("data-current-development"), "Homepage explicitly explains current availability");
 if (published) {
-  assert(html.get("index.html").includes(`${release.version} · Available for ${release.linux ? "Mac and Linux" : "Mac"}.`));
-  assert(html.get("index.html").includes(`${release.linux ? "Both downloads include" : "The Mac download includes"} this workspace, the scientific tools and the AI connector.`));
-  assert(html.get("install.html").replace(/<[^>]*>/g, "").includes(`${release.linux ? "Both packages include" : "The ZIP includes"} the four-tab Tools pane, scientific-inspection controls and AI connector described in this manual.`));
+  assert(html.get("index.html").includes(`${release.version} · Available for ${release.windows ? "Mac, Linux and Windows" : release.linux ? "Mac and Linux" : "Mac"}.`));
+  assert(html.get("index.html").includes(`${release.linux ? "The Mac and Linux downloads include" : "The Mac download includes"} this workspace, the scientific tools and the AI connector.`));
+  assert(html.get("install.html").replace(/<[^>]*>/g, "").includes(`${release.linux ? "The Mac and Linux packages include" : "The ZIP includes"} the four-tab Tools pane, scientific-inspection controls and AI connector described in this manual.`));
   assert(html.get("about.html").includes(`href="https://doi.org/${release.doi}">${release.doi}</a>`), "Current released-version citation DOI");
 } else {
   assert(html.get("index.html").includes(`The published downloads below are version ${release.version}`));
@@ -333,6 +333,22 @@ if (release.linux) {
     assert(ai.includes(token), `Complete installed Linux AI workflow: ${token}`);
   assert(!install.includes("Linux and Windows packages are not available yet."));
   assert(html.get("about.html").includes(`https://github.com/uvar-apps/eigenvista/tree/${linux.source}`), "Linux source is attributed independently of the original Mac tag");
+}
+if (release.windows) {
+  const windows = release.windows;
+  assert.equal(windows.installer, `EigenVista_${release.version}_x64-setup.exe`);
+  assert.equal(windows.target, "x86_64-pc-windows-msvc");
+  assert.equal(windows.signing, "unsigned");
+  assert.match(windows.source, /^[0-9a-f]{40}$/);
+  assert(Number.isSafeInteger(windows.installerBytes) && windows.installerBytes > 0);
+  assert.match(windows.installerSha256, /^[0-9a-f]{64}$/);
+  const install = html.get("install.html");
+  for (const file of [windows.installer, windows.installer + ".sha256", windows.buildInfo, windows.sourceArchive])
+    assert(install.includes(`href="${release.base}${file}"`), `Windows download includes ${file}`);
+  assert(html.get("index.html").includes(`href="${release.base}${windows.installer}"`));
+  for (const token of ["Windows 11 x64", "WebView2 Runtime", "Get-FileHash", windows.installerSha256, "Windows analysis CSV export is pending"])
+    assert(install.includes(token), `Complete installed Windows workflow: ${token}`);
+  assert(html.get("about.html").includes(`https://github.com/uvar-apps/eigenvista/tree/${windows.source}`));
 }
 assert(html.get("about.html").includes("This version-specific DOI identifies the released 0.8.0 archive"), "Historical DOI remains attributed to its actual archive");
 assert(html.get("about.html").includes('href="https://doi.org/10.5281/zenodo.24246123"'));

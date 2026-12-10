@@ -16,7 +16,7 @@ EigenVista is a molecular and quantum chemistry viewer. Inspect the shape of an
 orbital, look inside a density surface with a custom shader, or reveal the folds
 of a large protein complex with ambient occlusion.
 
-**Version 0.10.6 — experimental previews for Apple Silicon Macs and CachyOS Linux x86_64.**
+**Version 0.10.6 — experimental previews for Apple Silicon Macs, CachyOS Linux x86_64 and Windows 11 x64.**
 
 The [Linux preview](docs/linux.md) targets CachyOS x86_64 and includes the
 viewer, converter and AI connector. Its implementation is merged through
@@ -25,7 +25,7 @@ viewer, converter and AI connector. Its implementation is merged through
 [0.10.6 release notes](docs/releases/0.10.6.md) for each platform's measured
 archive and source identity. Other Linux distributions remain unqualified.
 
-**[Download 0.10.6 for Mac or Linux](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6)** ·
+**[Download 0.10.6 for Mac, Linux or Windows](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6)** ·
 [Installation](https://uvar-apps.github.io/eigenvista/install.html) ·
 [Manual](https://uvar-apps.github.io/eigenvista/reference.html) ·
 [Tutorials](https://uvar-apps.github.io/eigenvista/tutorials.html) ·
@@ -108,7 +108,9 @@ palettes, converter and a ready-to-use AI connector. Follow the
 [installation guide](https://uvar-apps.github.io/eigenvista/install.html).
 The Mac app is ad-hoc signed and not Apple-notarized. Linux uses system GTK 3
 and WebKitGTK 4.1 and requires a graphical display; its standalone converter can
-run over SSH. Windows and Intel Mac packages are not available.
+run over SSH. The [Windows 11 x64 installer](https://uvar-apps.github.io/eigenvista/install.html#windows)
+is an unsigned per-user preview with the viewer, converter, examples, palettes
+and shaders. The AI connector is available in the Mac and Linux packages.
 
 - [Explore orbitals and density](https://uvar-apps.github.io/eigenvista/tutorials-orbitals.html)
   with a supplied Molden calculation.

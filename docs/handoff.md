@@ -3,7 +3,10 @@
 ## Windows 11 x64 port — 10 December 2026 (#120)
 
 [Issue #120](https://github.com/uvar-apps/eigenvista/issues/120) tracks a
-Windows tester package. The isolated branch is `codex/windows-port`.
+Windows tester package. [PR #122](https://github.com/uvar-apps/eigenvista/pull/122)
+merged the port and unsaved-changes fix into `main` at
+`31485186ca431ea27b111350485cf11cb10d4fb9`. The port commit is
+`e4f2ec475905077b1f4fd859f984eec65f9284f1`.
 The Windows baseline is the published 0.10.6 source at
 `576e80e0aad9cf643b1ff04c6f9b3db5c35cace3`. There is an interactive
 Windows 11 x64 test session on `metabox.local`. The
@@ -96,10 +99,23 @@ calls and four PNG checks under authenticated Xvfb with software OpenGL.
 
 Local evidence lives in `tmp/windows-port/prepush-macos/` on the Mac
 and `tmp/windows-port-prepush/` in the EigenVista checkout on each SSH
-host. Mac and Linux test packages are development snapshots. The Windows
-installer is a local development preview. Keep the Windows AI connector
-and desktop analysis CSV export open under #120. Both need Windows scoped
-file access, and the connector also needs private descriptor ACLs.
+host. The Mac and Linux pre-push test packages are development snapshots.
+
+The tested Windows installer, checksum, build info and corresponding
+source are published alongside the original Mac and Linux packages in the
+[0.10.6 prerelease](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6).
+The companion archive matches all 762 project files from the Windows build
+and includes 279 locked dependency entries and the original NSIS staging
+recipe. The original tag anchors the Nov 25 Mac and Linux archives and
+the original Zenodo citation. The Windows build info names the port patch
+and merge separately. The homepage and installation guide link the new
+platform package. Static checks and all 168 Chromium/WebKit website
+route and viewport checks passed. Publication evidence is in
+`tmp/windows-public-0.10.6/` on the Mac.
+
+Keep the Windows AI connector and desktop analysis CSV export open under
+#120. Both need Windows scoped file access, and the connector also needs
+private descriptor ACLs.
 
 ## EigenVista 0.10.6 — 25 November 2026 (#117)
 

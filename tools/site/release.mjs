@@ -19,5 +19,15 @@ export const release = Object.freeze({
     "distribution": "CachyOS",
     "glibc": "2.44",
     "webkitGTK": "2.54.1"
+  },
+  "windows": {
+    "installer": "EigenVista_0.10.6_x64-setup.exe",
+    "installerBytes": 4925985,
+    "installerSha256": "84d0f7934309149cc7ef11030d252ce3f6018739f176534cdf580fc7dc3072e8",
+    "buildInfo": "EigenVista_0.10.6_windows_x64-build-info.json",
+    "sourceArchive": "EigenVista_0.10.6_windows_x64-source.tar.gz",
+    "source": "e4f2ec475905077b1f4fd859f984eec65f9284f1",
+    "target": "x86_64-pc-windows-msvc",
+    "signing": "unsigned"
   }
 });

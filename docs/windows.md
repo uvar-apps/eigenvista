@@ -74,6 +74,12 @@ the converter, examples, shaders, palettes and license notices. Running
 the installed viewer requires WebView2. Git, Node, Rust and MSVC are
 needed to build from source.
 
+The [0.10.6 Windows installer](https://github.com/uvar-apps/eigenvista/releases/download/v0.10.6/EigenVista_0.10.6_x64-setup.exe)
+is available on GitHub. The [release notes](releases/0.10.6.md) link the SHA-256,
+build information and the matching source archive with the installer recipe
+and dependencies. The [website](https://uvar-apps.github.io/eigenvista/install.html#windows)
+has the installation and first-run steps.
+
 On metabox, the tested installer is
 `%USERPROFILE%\projects\eigenvista\tmp\windows-local-preview\EigenVista_0.10.6_x64-setup.exe`.
 Run it and open EigenVista from the Start menu. The checksum and build

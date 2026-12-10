@@ -235,8 +235,8 @@ for (const [engine, launcher] of [
     await page.goto(base);
     const development = page.locator("[data-current-development]");
     if (published) {
-      assert((await development.textContent()).includes(`${release.version} · Available for ${release.linux ? "Mac and Linux" : "Mac"}.`));
-      assert((await development.textContent()).includes(`${release.linux ? "Both downloads include" : "The Mac download includes"} this workspace, the scientific tools and the AI connector.`));
+      assert((await development.textContent()).includes(`${release.version} · Available for ${release.windows ? "Mac, Linux and Windows" : release.linux ? "Mac and Linux" : "Mac"}.`));
+      assert((await development.textContent()).includes(`${release.linux ? "The Mac and Linux downloads include" : "The Mac download includes"} this workspace, the scientific tools and the AI connector.`));
     } else {
       assert((await development.textContent()).includes(`${application.version} · Unreleased test build`));
       assert((await development.textContent()).includes(`published downloads below are version ${release.version}`));
@@ -264,6 +264,31 @@ for (const [engine, launcher] of [
         const checksumWidth = await checksum.evaluate(element => ({ visible: element.clientWidth, content: element.scrollWidth }));
         assert(checksumWidth.visible > 0 && checksumWidth.content <= checksumWidth.visible, "The complete Linux checksum wraps inside the phone viewport");
       }
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.goto(base);
+    }
+    if (release.windows) {
+      const windows = release.windows;
+      assert.equal(await page.getByRole("link", { name: "Download for Windows" }).getAttribute("href"), `${release.base}${windows.installer}`);
+      await page.goto(base + "install.html");
+      const download = page.locator("[data-windows-download]");
+      for (const [name, file] of [
+        ["Download for Windows", windows.installer],
+        ["Windows SHA-256 checksum", windows.installer + ".sha256"],
+        ["Windows build information", windows.buildInfo],
+        ["Windows source archive", windows.sourceArchive],
+      ]) {
+        assert.equal(await download.getByRole("link", { name }).getAttribute("href"), release.base + file);
+      }
+      await download.getByRole("link", { name: "Windows installation steps" }).click();
+      assert.equal(new URL(page.url()).hash, "#windows");
+      await page.getByText("Verify the installer checksum in PowerShell", { exact: true }).click();
+      const command = page.locator("pre code").filter({ hasText: "Get-FileHash" });
+      assert.equal(await command.textContent(), `Get-FileHash -LiteralPath .\\${windows.installer} -Algorithm SHA256`);
+      await page.setViewportSize({ width: 320, height: 844 });
+      const checksum = page.locator("pre").filter({ hasText: windows.installerSha256 });
+      const widths = await checksum.evaluate(node => ({ visible: node.clientWidth, content: node.scrollWidth }));
+      assert(widths.visible > 0 && widths.content <= widths.visible, "The Windows checksum wraps at phone width");
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.goto(base);
     }

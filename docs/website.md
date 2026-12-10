@@ -1,5 +1,17 @@
 # User-facing website
 
+## Windows 0.10.6 download · 10 December 2026 (#120)
+
+The homepage offers the verified Windows 11 x64 installer. Install explains
+the per-user setup, WebView2, checksum, installed resource folders and removal.
+The About page distinguishes the Windows source archive from the original
+version tag and Zenodo record. The AI setup pages direct users to the Mac
+or Linux connector bundles. The release metadata binds the Windows links
+to the tested executable, SHA-256, build information and source archive.
+Static checks pass 28 pages, 1,147 local references and 29 exact example/guide
+downloads. Chromium and WebKit pass all 168 route and viewport checks,
+including the Windows links and PowerShell checksum steps at phone width.
+
 ## EigenVista 0.10.6 — 25 November 2026
 
 The homepage and installation page identify the Apple Silicon and CachyOS

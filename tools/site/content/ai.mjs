@@ -86,7 +86,7 @@ ${agentWorkspaceNote}
 
 <h2 id="connection">The app includes the connection tools</h2>
 <div class="notice"><strong>Explore scientific inspection in ${application.version}.</strong> Ask for geometry measurements/labels, ligand neighborhoods, SES/SAS molecular surfaces, and quantitative field probes/planes/profiles. The ${release.version} packages and their connectors include the core inspection workflows. ${application.status === "published" ? `It also includes visible atom picks, plane-update controls and detailed molecular-surface progress.` : `The new selection, plane-update and surface-progress behavior is available in the ${application.version} test build.`} Ask your agent to confirm available features when connecting to an older or custom app. A HOMO plane shows signed amplitude ψ; a total-density plane shows nonnegative electron density. <a href="reference-inspection.html">Read the scientific-inspection manual →</a></div>
-<p>A compatible EigenVista package ships its connection helper, standalone agent instructions, launcher, examples and palettes together. You do not need a separate MCP plugin. Your agent reads those instructions and handles discovery, commands and progress checks.</p>
+<p>A compatible EigenVista package ships its connection helper, standalone agent instructions, launcher, examples and palettes together. You do not need a separate MCP plugin. Your agent reads those instructions and handles discovery, commands and progress checks. The connector is available on Mac and Linux.</p>
 <p>Use <strong>Codex Desktop or CLI, Claude Code, Pi, OpenCode</strong>, or another agent with local terminal and file access. Codex Desktop already has terminal access; its CLI is optional. An image viewer lets the agent inspect and show actual PNG exports. There is no chat box or model account inside EigenVista; you keep using your chosen agent.</p>
 
 <h2 id="setup">Two ways to get connected</h2>
@@ -110,7 +110,7 @@ ${agentWorkspaceNote}
       "Set up a connector-enabled EigenVista Mac or Linux package with its bundled launcher, or give your agent one prompt to install and connect it for you.",
     body: `
 <p class="lede">Use the connection tools already included in your package. Open its launcher yourself, or give your agent the setup prompt and let it handle the installation and connection.</p>
-<div class="notice"><strong>Use EigenVista ${release.version} for ${release.linux ? "Mac or Linux" : "Mac"}.</strong> Its connection helper, launcher, instructions, examples and palettes are included together. <a href="install.html">Download and install EigenVista</a>, then choose the setup method below. Check the included files when using an older or custom package.</div>
+<div class="notice"><strong>Use EigenVista ${release.version} for ${release.linux ? "Mac or Linux" : "Mac"}.</strong> Its connection helper, launcher, instructions, examples and palettes are included together. <a href="install.html">Download and install EigenVista</a>, then choose the setup method below. Check the included files when using an older or custom package. The Windows preview supports the GUI workflow.</div>
 
 <h2 id="agents">Choose the agent you already use</h2>
 <p>Your agent needs local terminal/file access and, to inspect exported pictures, an image viewer. A cloud-only chat without access to the computer running EigenVista cannot control its local app. Keep an existing working agent installation; choose only one if you need to install one.</p>
