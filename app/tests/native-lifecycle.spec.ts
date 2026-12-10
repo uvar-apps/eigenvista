@@ -52,6 +52,110 @@ async function holdGeneration(page: Page) {
     .toBe(true);
 }
 
+for (const replacement of ["file", "example"] as const) {
+  test(`native ${replacement} replacement waits for consent and keeps edits on refusal or failure`, async ({
+    page,
+  }) => {
+    await installNativeIpc(page, { holdReplacement: true });
+    await ready(page);
+    await dirty(page);
+    const title = page.locator(".document-title");
+    const representation = page.getByLabel("Representation", { exact: true });
+    const start = async () => {
+      if (replacement === "file") {
+        await page.getByLabel("Open molecular file").setInputFiles({
+          name: "replacement.xyz",
+          mimeType: "text/plain",
+          buffer: Buffer.from("1\nReplacement molecule\nC 0 0 0\n"),
+        });
+      } else {
+        const example = page.getByRole("button", {
+          name: "Fractional open shell",
+          exact: true,
+        });
+        if (!(await example.isVisible()))
+          await page.getByTitle("Open example", { exact: true }).click();
+        await example.click();
+      }
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              (window as unknown as NativeIpcWindow).nativeIpc
+                .replacementPending,
+          ),
+        )
+        .toBe(true);
+      await expect(title).toContainText("Hydrogen pair");
+      await expect(representation).toHaveValue("space-fill");
+    };
+    const decide = (decision: "Replace" | "Cancel" | "error") =>
+      page.evaluate(
+        (value) =>
+          (window as unknown as NativeIpcWindow).nativeIpc.releaseReplacement(
+            value,
+          ),
+        decision,
+      );
+    await start();
+    await decide("Cancel");
+    await expect(page.getByLabel("Unsaved changes")).toHaveCount(1);
+    await expect(title).toContainText("Hydrogen pair");
+    await start();
+    await decide("error");
+    await expect(page.getByRole("alert")).toContainText(
+      "Deliberate replacement dialog failure",
+    );
+    await expect(representation).toHaveValue("space-fill");
+    await start();
+    await decide("Replace");
+    await expect(title).toContainText(
+      replacement === "file" ? "Replacement molecule" : "Fractional open-shell",
+    );
+  });
+}
+
+test("late native example consent cannot replace a newer controller document", async ({
+  page,
+}) => {
+  await installNativeIpc(page, { holdReplacement: true, controlEnabled: true });
+  await ready(page);
+  await dirty(page);
+  const probe = () =>
+    page.evaluate(
+      () => (window as unknown as NativeIpcWindow).nativeIpc.replacementPending,
+    );
+  await page.getByTitle("Open example", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Fractional open shell", exact: true })
+    .click();
+  await expect.poll(probe).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as NativeIpcWindow).nativeIpc.controlReady,
+      ),
+    )
+    .toBe(true);
+  await page.evaluate(async () => {
+    const ipc = (window as unknown as NativeIpcWindow).nativeIpc;
+    const path = "/mock-control/newer.xyz";
+    ipc.files[path] = Array.from(
+      new TextEncoder().encode("1\nNewer controller document\nO 0 0 0\n"),
+    );
+    await ipc.requestControl("document.open", { path, discardUnsaved: true });
+  });
+  const title = page.locator(".document-title");
+  await expect(title).toContainText("Newer controller document");
+  await page.evaluate(() =>
+    (window as unknown as NativeIpcWindow).nativeIpc.releaseReplacement(
+      "Replace",
+    ),
+  );
+  await expect.poll(probe).toBe(false);
+  await expect(title).toContainText("Newer controller document");
+});
+
 test("clean native IPC exit is approved without a user confirmation", async ({
   page,
 }) => {

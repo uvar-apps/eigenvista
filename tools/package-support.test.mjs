@@ -220,14 +220,20 @@ test("source snapshots include current edits and reject symlinks/credentials", (
   fs.writeFileSync(path.join(dir, ".env.local"), "private");
   assert.throws(() => snapshotFiles(dir, [".env.local"]));
 });
-test("archive manifest detects corrupt files and executable mode loss", (t) => {
+test("archive manifest uses portable names and detects file corruption", (t) => {
   const dir = fixture(t);
-  const file = path.join(dir, "app");
+  const bin = path.join(dir, "bin");
+  fs.mkdirSync(bin);
+  const file = path.join(bin, "app");
   fs.writeFileSync(file, "binary", { mode: 0o755 });
   const before = treeManifest(dir);
-  fs.chmodSync(file, 0o644);
-  assert.throws(() => assertEqualManifest(before, treeManifest(dir)));
-  fs.chmodSync(file, 0o755);
+  assert.deepEqual(Object.keys(before), ["bin/app"]);
+  // Windows chmod exposes the read-only flag, rather than POSIX execute bits.
+  if (process.platform !== "win32") {
+    fs.chmodSync(file, 0o644);
+    assert.throws(() => assertEqualManifest(before, treeManifest(dir)));
+    fs.chmodSync(file, 0o755);
+  }
   fs.writeFileSync(file, "corrupted");
   assert.throws(() => assertEqualManifest(before, treeManifest(dir)));
 });
@@ -377,15 +383,14 @@ test("vendored Sesmesh notices and complete pinned source survive actual depende
   ]);
   assert.equal(inventory[0].fileCount, value.names.length);
   const archive = path.join(value.root, "dependency-sources.tar.gz");
-  const tar = spawnSync(
-    "/usr/bin/tar",
-    ["-czf", archive, "-C", dependencySources, "."],
-    { env: testerEnvironment(process.env, repo) },
-  );
-  assert.equal(tar.status, 0, String(tar.stderr));
+  const tar = process.platform === "win32" ? "tar.exe" : "/usr/bin/tar";
+  const pack = spawnSync(tar, ["-czf", archive, "-C", dependencySources, "."], {
+    env: testerEnvironment(process.env, repo),
+  });
+  assert.equal(pack.status, 0, String(pack.stderr ?? pack.error));
   const extracted = path.join(value.root, "extracted");
   fs.mkdirSync(extracted);
-  const unpack = spawnSync("/usr/bin/tar", ["-xzf", archive, "-C", extracted], {
+  const unpack = spawnSync(tar, ["-xzf", archive, "-C", extracted], {
     env: testerEnvironment(process.env, repo),
   });
   assert.equal(unpack.status, 0, String(unpack.stderr));

@@ -76,7 +76,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     fn native_replacement_is_complete_and_roundtrips() {
         let dir = scratch("roundtrip");
         let path = dir.join("example.eigenvista");

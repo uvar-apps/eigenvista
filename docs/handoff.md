@@ -1,5 +1,106 @@
 # Development handoff
 
+## Windows 11 x64 port — 10 December 2026 (#120)
+
+[Issue #120](https://github.com/uvar-apps/eigenvista/issues/120) tracks a
+Windows tester package. The isolated branch is `codex/windows-port`.
+The Windows baseline is the published 0.10.6 source at
+`576e80e0aad9cf643b1ff04c6f9b3db5c35cace3`. There is an interactive
+Windows 11 x64 test session on `metabox.local`. The
+[Windows development guide](windows.md) records the build commands.
+
+The new installation uses Node 26.13.0, Rust 1.99.0, wasm-bindgen 0.2.108,
+Visual Studio 2022 Build Tools 17.14.46 and Windows SDK 10.0.26100.0.
+The pinned compiler links native executables and builds the production
+WASM/Vite assets. Windows' Git installation initially converted checkout
+line endings and invalidated pinned notices. The branch preserves tracked
+bytes, uses portable manifest names and calls frontend tools without the
+Windows command-shell quoting layer. Packaging support passes 18 checks
+on Windows and the macOS packaging suites pass 33 checks. Windows uses a
+verified upstream MIT notice for the three WebView2 crates whose published
+crate archives omit it. All 279 locked Windows/WASM crate entries produced
+their notices.
+
+The focused Windows broker and native-format suites pass 25 checks including
+atomic replacement on NTFS. The first full Windows Rust run had one
+Unix-only broker test fail. Its Windows replacement and the native-format
+suite passed the focused rerun. The Unix broker tests still pass on macOS.
+All 33 targeted Windows Chromium cases passed across the original run and
+reruns. The first run passed 27 cases. Five more passed with longer runner
+and assertion timeouts, and the original-index 1AON molecular-surface case
+passed in isolation after exceeding its 45-second import deadline under
+load. A decimal input probe confirmed normal fractional opacity input.
+
+The first per-user x64 NSIS preview installed and uninstalled successfully.
+The installed viewer used the test host's NVIDIA RTX 3060 through WebView2
+and ANGLE D3D11. The checks exercised native PDB and BinaryCIF Open, inferred
+bonds, crambin SES with AO, Save/reopen with spaces in the name, Molden
+orbital and density meshes, and a PNG with transparent and visible pixels.
+All 44 payload resources matched their build hashes, and the installed
+converter matched WASM for the bundled examples.
+
+The installed smoke test uncovered [P1 issue #121](https://github.com/uvar-apps/eigenvista/issues/121).
+The native dialog plugin makes `window.confirm` asynchronous. The old
+file and example replacement paths treated its Promise as consent, while
+the native dialog's missing permission also caused an unhandled rejection.
+The branch now awaits the supported dialog operation through
+`dialog:allow-message`. Cancellation and errors preserve the dirty document.
+The import rechecks its generation after confirmation. The macOS production
+frontend, 14 macOS desktop tests and 66 Chromium/WebKit cases passed,
+including the new native IPC and late-consent race regressions.
+
+The corrected x64 installer was rebuilt on metabox. It passed a fresh
+per-user install and uninstall, and the installed viewer and all 44 payload
+resources matched the build record. In the installed Windows app, Cancel
+retained unsaved edits for both Open and built-in examples. Replace opened
+the requested BinaryCIF and Molden documents. The installed viewer also
+passed the PDB bond, molecular surface and AO, native Save and reopen,
+orbital and density, and transparent PNG checks. Ugo separately confirmed
+that he installed, tested, and uninstalled the preview on metabox.
+
+The unsigned installer is `EigenVista_0.10.6_x64-setup.exe` in
+`tmp/windows-local-preview/` on metabox and `tmp/windows-port/preview/` on
+the Mac. Both copies match SHA-256
+`84d0f7934309149cc7ef11030d252ce3f6018739f176534cdf580fc7dc3072e8`.
+The installer is 4,925,985 bytes. The checksum and `BUILD-INFO.json` are
+beside it, and the installed-app receipt is in
+`tmp/windows-port/qualification/` on the Mac. The first installer is
+retained separately in `tmp/windows-port/preview-before-native-confirmation/`
+as diagnostic evidence.
+
+Pre-push verification used base `ec70d078ed6e98b65271ab61b14d99bb2ccde3c7`
+plus the staged port and replacement-confirmation changes. On metabox,
+`cargo test --locked --target x86_64-pc-windows-msvc` passed, and the same
+command with `-p eigenvista-desktop` passed all 14 desktop tests. The first
+desktop run assumed Unix scoped file access. The scoped writer test still
+runs on Unix, and the Windows test verifies that granting a valid root
+reports `unsupported` and leaves the directory empty. This change is
+confined to Rust tests.
+
+The required formatting, locked Rust, strict Clippy, desktop, production
+WASM/TypeScript and packaging-unit checks passed on macOS and CachyOS.
+The full Chromium and WebKit runs covered 387 passing cases per engine
+on each host after isolated reruns. The Mac Chromium small-window test
+failed a layout area assertion once and passed unchanged on rerun.
+CachyOS Chromium used the Intel UHD 630 EGL renderer, and Linux WebKit ran
+in the local Playwright 1.63.0 Noble container. The dense 1AON palette and
+inspection Save cases passed in a one-worker rerun after a 600-second
+timeout and a still-pending edit error in the concurrent WebKit run.
+The 18 packaging-unit tests passed on both hosts. The Mac tester ZIP
+built successfully, and its extracted app and helper passed 19 connector
+calls and four PNG checks. The Mac packaging run preceded the test-only
+scoped writer correction. The final Mac and Linux desktop tests and
+strict Clippy passed with the correction. The Linux archive built from
+the final staged code, matched its SHA-256, and passed 21 native connector
+calls and four PNG checks under authenticated Xvfb with software OpenGL.
+
+Local evidence lives in `tmp/windows-port/prepush-macos/` on the Mac
+and `tmp/windows-port-prepush/` in the EigenVista checkout on each SSH
+host. Mac and Linux test packages are development snapshots. The Windows
+installer is a local development preview. Keep the Windows AI connector
+and desktop analysis CSV export open under #120. Both need Windows scoped
+file access, and the connector also needs private descriptor ACLs.
+
 ## EigenVista 0.10.6 — 25 November 2026 (#117)
 
 The Apple Silicon and CachyOS x86_64 previews use the same clean source,

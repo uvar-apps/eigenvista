@@ -75,6 +75,7 @@ import {
 } from "./CalculationProgress";
 import {
   browserSource,
+  confirmDocumentReplacement,
   molecularExtensions,
   native,
   pickNative,
@@ -622,13 +623,14 @@ export default function App() {
     );
   }
   async function example(openShell = false) {
-    if (
-      dirty &&
-      !window.confirm(
-        "Replace the current document? Unsaved changes will be lost.",
-      )
-    )
+    const token = generation.current;
+    try {
+      if (unsaved.current && !(await confirmDocumentReplacement())) return;
+    } catch (e) {
+      if (token === generation.current) setError(String(e));
       return;
+    }
+    if (token !== generation.current) return;
     ++generation.current;
     cancel();
     setBusy("Opening example");
@@ -824,15 +826,12 @@ export default function App() {
         }
       }
       if (!checkFlow(token, control?.execution)) return;
-      if (
-        unsaved.current &&
-        !(control
+      if (unsaved.current) {
+        const replace = control
           ? control.discardUnsaved
-          : window.confirm(
-              "Replace the current document? Unsaved changes will be lost.",
-            ))
-      )
-        return;
+          : await confirmDocumentReplacement();
+        if (!replace || !checkFlow(token, control?.execution)) return;
+      }
       setDoc(d);
       setOrbitalsOpen(false);
       setGrid(sampled);

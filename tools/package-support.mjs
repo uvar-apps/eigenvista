@@ -419,7 +419,7 @@ export function treeManifest(root, relative = "") {
   for (const entry of fs
     .readdirSync(path.join(root, relative), { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))) {
-    const name = path.join(relative, entry.name);
+    const name = path.posix.join(relative, entry.name);
     if (entry.isDirectory()) Object.assign(result, treeManifest(root, name));
     else if (entry.isFile()) {
       const file = path.join(root, name);

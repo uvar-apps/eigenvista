@@ -1,2 +1,5 @@
+# Keep checksummed source and fixture bytes identical on every platform.
+* -text
+
 # Preserve the unmodified deposited fixture, including its original whitespace.
 fixtures/bcif/1crn.cif -whitespace

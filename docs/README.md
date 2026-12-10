@@ -7,6 +7,7 @@ identifies the exact package, headless test method and remaining desktop checks.
 Version 0.10.6 offers separate Mac and Linux archives built from the same
 source tag. Read the [release notes](releases/0.10.6.md) for their qualification
 and download identities.
+For the Windows 11 x64 port, see the [Windows development guide](windows.md).
 
 Version **0.10.6** adds electrostatic potential on electron-density surfaces
 and a vertex-colored Phong shader in the GUI and [AI connector](ai-connector.md).

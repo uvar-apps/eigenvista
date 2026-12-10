@@ -226,8 +226,10 @@ pub async fn control_write_csv(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::native_transfer::{ControlSaveMetadata, Transfer, decode_body};
 
+    #[cfg(unix)]
     fn raw_transfer(
         path: &std::path::Path,
         protected: &[String],
@@ -243,8 +245,7 @@ mod tests {
         decode_body(&tauri::ipc::InvokeBody::Raw(frame)).unwrap()
     }
 
-    #[test]
-    fn raw_save_command_writer_keeps_scopes_source_protection_and_atomic_no_clobber() {
+    fn raw_save_test_root() -> PathBuf {
         let nonce = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -253,7 +254,13 @@ mod tests {
             .join("../../tmp")
             .join(format!("raw-native-save-{}-{nonce}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
-        let root = root.canonicalize().unwrap();
+        root.canonicalize().unwrap()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn raw_save_command_writer_keeps_scopes_source_protection_and_atomic_no_clobber() {
+        let root = raw_save_test_root();
         let files = ScopedFiles::new(std::slice::from_ref(&root)).unwrap();
         let original = eigenvista_core::fixtures::hydrogen_pair();
         let bytes = eigenvista_format::encode(&original).unwrap();
@@ -304,6 +311,18 @@ mod tests {
         assert_eq!(std::fs::read_dir(&root).unwrap().count(), 2);
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[cfg(not(unix))]
+    #[test]
+    fn unsupported_scoped_control_rejects_root_without_writing() {
+        let root = raw_save_test_root();
+        let error = ScopedFiles::new(std::slice::from_ref(&root))
+            .err()
+            .expect("scoped control requires a supported filesystem implementation");
+        assert_eq!(error.data, Some(json!({"kind":"unsupported"})));
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 0);
+        std::fs::remove_dir(root).unwrap();
+    }
+
     fn args(values: &[&str]) -> impl Iterator<Item = std::ffi::OsString> {
         values
             .iter()

@@ -1,6 +1,11 @@
 {
   "identifier": "main",
-  "description": "Local file selection and user-selected document access only",
+  "description": "Local document selection, replacement confirmation, and user-selected file access",
   "windows": ["main"],
-  "permissions": ["core:default", "dialog:allow-open", "fs:allow-read-file"]
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-message",
+    "fs:allow-read-file"
+  ]
 }
