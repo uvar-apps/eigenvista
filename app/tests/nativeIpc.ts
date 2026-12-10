@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 type NativeOutcome = "saved" | "cancelled" | "failed" | "delayed";
+type ReplacementDecision = "Replace" | "Cancel" | "error";
 type PickOptions = {
   multiple: boolean;
   filters: { name: string; extensions: string[] }[];
@@ -9,6 +10,8 @@ type PickOptions = {
 export type NativeIpcProbe = {
   pending: number | null;
   pendingReads: number;
+  replacementPending: boolean;
+  releaseReplacement: (decision: ReplacementDecision) => void;
   resolutions: { request: number; discard: boolean }[];
   approved: number[];
   saves: { bytes: number[]; name: string; protectedPaths: string[] }[];
@@ -60,6 +63,7 @@ export async function installNativeIpc(
     failResolutions?: number;
     holdInitialPending?: boolean;
     controlEnabled?: boolean;
+    holdReplacement?: boolean;
   } = {},
 ) {
   await page.addInitScript((options) => {
@@ -95,9 +99,18 @@ export async function installNativeIpc(
     let finishGeneration: (() => void) | undefined;
     let finishResolution: (() => void) | undefined;
     let finishPending: (() => void) | undefined;
+    let finishReplacement:
+      | ((decision: ReplacementDecision) => void)
+      | undefined;
     const probe: NativeIpcProbe = {
       pending: options.pending ?? null,
       pendingReads: 0,
+      replacementPending: false,
+      releaseReplacement(decision) {
+        if (!finishReplacement) throw new Error("No replacement is pending");
+        finishReplacement(decision);
+        finishReplacement = undefined;
+      },
       resolutions: [],
       approved: [],
       saves: [],
@@ -343,6 +356,21 @@ export async function installNativeIpc(
               ? new TextEncoder().encode(args.text as string).length
               : atob((args.dataUrl as string).split(",")[1]).length;
           return { path: args.path, bytes };
+        }
+        if (command === "plugin:dialog|message") {
+          if (!options.holdReplacement) return "Replace";
+          probe.replacementPending = true;
+          try {
+            return await new Promise<string>((resolve, reject) => {
+              finishReplacement = (decision) => {
+                if (decision === "error")
+                  reject(new Error("Deliberate replacement dialog failure"));
+                else resolve(decision);
+              };
+            });
+          } finally {
+            probe.replacementPending = false;
+          }
         }
         if (command === "plugin:dialog|open") {
           state.nativePicks.push(args.options as PickOptions);

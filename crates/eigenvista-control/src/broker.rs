@@ -647,6 +647,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn departed_client_request_is_released_when_frontend_completes() {
         let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../tmp")
@@ -675,6 +676,22 @@ mod tests {
         assert!(broker.state.pending.lock().unwrap().is_empty());
         drop(broker);
         fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    #[cfg(not(unix))]
+    fn unsupported_broker_start_leaves_no_descriptor() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tmp")
+            .join(format!(
+                "control-unsupported-{}.json",
+                crate::random_hex(8).unwrap()
+            ));
+        let error = Broker::start(&path, |_| Ok(()))
+            .err()
+            .expect("connecting requires a supported private descriptor");
+        assert_eq!(error.data, Some(json!({"kind":"unsupported"})));
+        assert!(!path.exists());
     }
 
     #[test]

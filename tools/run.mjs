@@ -13,7 +13,6 @@ function run(command, args, cwd = root) {
     cwd,
     env,
     stdio: "inherit",
-    shell: process.platform === "win32",
   });
   if (result.error) {
     console.error(result.error.message);
@@ -39,19 +38,21 @@ function wasm() {
     "app/src/wasm",
   ]);
 }
-const bin = (name) => path.join(app, "node_modules", ".bin", name);
+function runFrontendTool(entry, args) {
+  run(process.execPath, [path.join(app, "node_modules", entry), ...args], app);
+}
 switch (process.argv[2]) {
   case "wasm":
     wasm();
     break;
   case "dev":
     wasm();
-    run(bin("vite"), ["--host", "127.0.0.1"], app);
+    runFrontendTool("vite/bin/vite.js", ["--host", "127.0.0.1"]);
     break;
   case "build":
     wasm();
-    run(bin("tsc"), ["--noEmit"], app);
-    run(bin("vite"), ["build"], app);
+    runFrontendTool("typescript/bin/tsc", ["--noEmit"]);
+    runFrontendTool("vite/bin/vite.js", ["build"]);
     break;
   case "test":
     run("cargo", ["test", "--locked"]);
@@ -65,23 +66,19 @@ switch (process.argv[2]) {
       "--example",
       "reference_documents",
     ]);
-    run(bin("playwright"), ["test"], app);
+    runFrontendTool("@playwright/test/cli.js", ["test"]);
     break;
   case "desktop":
-    run(bin("tauri"), ["dev"], app);
+    runFrontendTool("@tauri-apps/cli/tauri.js", ["dev"]);
     break;
   case "desktop-build":
-    run(
-      bin("tauri"),
-      [
-        "build",
-        "--debug",
-        ...(process.platform === "darwin"
-          ? ["--bundles", "app"]
-          : ["--no-bundle"]),
-      ],
-      app,
-    );
+    runFrontendTool("@tauri-apps/cli/tauri.js", [
+      "build",
+      "--debug",
+      ...(process.platform === "darwin"
+        ? ["--bundles", "app"]
+        : ["--no-bundle"]),
+    ]);
     break;
   default:
     throw new Error(

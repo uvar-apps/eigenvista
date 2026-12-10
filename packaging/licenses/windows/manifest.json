@@ -1,0 +1,13 @@
+[
+  {
+    "file": "webview2-rs.txt",
+    "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+    "packages": [
+      "webview2-com@0.39.1",
+      "webview2-com-macros@0.8.1",
+      "webview2-com-sys@0.39.1"
+    ],
+    "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+    "note": "The locked crate archives omit the root license. The identical license at macro revision dffa41a8a46d3f5565eefbff2de57d38d399f158 was checked against the bindings revision listed in the URL."
+  }
+]

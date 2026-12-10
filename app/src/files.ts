@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
+import { ask, open } from "@tauri-apps/plugin-dialog";
 import { readFile } from "@tauri-apps/plugin-fs";
 import { trackNativeSave } from "./nativeSaveActivity";
 import { makeNativeTransfer } from "./nativeTransfer";
@@ -7,6 +7,18 @@ import { makeNativeTransfer } from "./nativeTransfer";
 export const native = isTauri();
 export const molecularExtensions =
   ".eigenvista,.molekel,.xyz,.pdb,.cif,.mcif,.pdbx,.bcif,.gz,.cube,.cub,.molden,.molf,.input";
+export async function confirmDocumentReplacement(): Promise<boolean> {
+  const message = "Replace the current document? Unsaved changes will be lost.";
+  return native
+    ? ask(message, {
+        title: "Replace document?",
+        kind: "warning",
+        okLabel: "Replace",
+        cancelLabel: "Cancel",
+      })
+    : window.confirm(message);
+}
+
 export interface SourceFile {
   name: string;
   path?: string;

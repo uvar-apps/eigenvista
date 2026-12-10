@@ -112,9 +112,10 @@ Rust 1.99.0, Clippy, Rustfmt, and `wasm32-unknown-unknown` for repository comman
 - Python/PySCF is needed only to deliberately regenerate independent reference
   data, not to build the app or run the normal tests.
 
-The browser frontend uses WebGL2. Linux also needs its distribution's Tauri/
-WebKitGTK native prerequisites for the desktop shell; Windows has separate
-toolchain/WebView2 requirements. Neither is an already verified release target.
+The browser frontend uses WebGL2. The [CachyOS Linux guide](linux.md) covers
+its GTK/WebKitGTK prerequisites and the published x86_64 preview. The
+[Windows development guide](windows.md) covers the MSVC and WebView2 setup
+and links to Windows qualification.
 
 ## Fresh checkout setup
 
