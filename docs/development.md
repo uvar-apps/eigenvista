@@ -15,6 +15,13 @@ and crate directories use `eigenvista-*`, and browser bindings are generated as
 
 ## Prerequisites
 
+### 0.10.7 source
+
+The Windows file adapter grants access to approved local directories and
+publishes completed files atomically. The packaged control helper can launch
+a connected viewer and the native CSV Save dialog uses the same file adapter.
+Follow the [Windows build guide](windows.md) and [0.10.7 notes](releases/0.10.7.md).
+
 ### 0.10.6 source
 
 The density worker can map electrostatic potential on a total-density mesh.

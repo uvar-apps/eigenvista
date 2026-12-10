@@ -1,9 +1,9 @@
 # Windows 11 x64 development preview
 
 [Issue #120](https://github.com/uvar-apps/eigenvista/issues/120) tracks the
-Windows desktop build, installer and AI connector qualification. The baseline
-is [EigenVista 0.10.6](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6)
-at source revision `576e80e0aad9cf643b1ff04c6f9b3db5c35cace3`.
+Windows desktop build, installer and AI connector qualification.
+[EigenVista 0.10.7](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7)
+includes the connector and analysis CSV export.
 The [living handoff](handoff.md) records the current test and artifact status.
 
 ## Set up a clean Windows machine
@@ -69,21 +69,16 @@ requires an interactive Windows session to open a visible window.
 
 ## Installer qualification
 
-The 0.10.6 Windows preview uses an unsigned per-user NSIS installer with
+The 0.10.7 Windows preview uses an unsigned per-user NSIS installer with
 the converter, examples, shaders, palettes and license notices. Running
 the installed viewer requires WebView2. Git, Node, Rust and MSVC are
 needed to build from source.
 
-The [0.10.6 Windows installer](https://github.com/uvar-apps/eigenvista/releases/download/v0.10.6/EigenVista_0.10.6_x64-setup.exe)
-is available on GitHub. The [release notes](releases/0.10.6.md) link the SHA-256,
+The [0.10.7 Windows installer](https://github.com/uvar-apps/eigenvista/releases/download/v0.10.7/EigenVista_0.10.7_x64-setup.exe)
+is available on GitHub. The [release notes](releases/0.10.7.md) link the SHA-256,
 build information and the matching source archive with the installer recipe
 and dependencies. The [website](https://uvar-apps.github.io/eigenvista/install.html#windows)
 has the installation and first-run steps.
-
-On metabox, the tested installer is
-`%USERPROFILE%\projects\eigenvista\tmp\windows-local-preview\EigenVista_0.10.6_x64-setup.exe`.
-Run it and open EigenVista from the Start menu. The checksum and build
-record are in the same folder.
 
 The installed `Palettes` and `Shaders` folders are next to
 `eigenvista-desktop.exe`. Use **Appearance → Atom colours → Colours file…**
@@ -96,12 +91,10 @@ Windows tests verified that Cancel preserves unsaved edits, Replace opens
 the chosen document, and the preview installs and uninstalls per user.
 The [handoff](handoff.md) records the build and test evidence.
 
-## Build a connector-enabled installer
+## Build the installer
 
-The original 0.10.6 Windows prerelease download contains the viewer and
-converter. To make a connector-enabled test build from this source, prepare
-MSVC, Rust and the frontend dependencies as above, then run these commands
-from the repository root.
+Prepare MSVC, Rust and the frontend dependencies as above, then run these
+commands from the repository root.
 
 ~~~powershell
 cargo install cargo-about --version 0.9.1 --features cli --locked
@@ -114,7 +107,7 @@ and working-tree status and hashes the shipped executables and resources.
 
 ## Connect an AI agent on Windows
 
-In a connector-enabled installation folder, open
+In the EigenVista 0.10.7 installation folder, open
 `AI-connector\Start AI connection.cmd`. It opens a separate EigenVista
 window and prints a path to a session note. Keep that window and its launcher
 terminal open. Give the note's filename to Codex, Claude Code, Pi, OpenCode

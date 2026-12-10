@@ -1,5 +1,17 @@
 # Development handoff
 
+## EigenVista 0.10.7 release — 10 December 2026 (#124)
+
+The release incorporates the Windows AI connector and native analysis CSV
+export merged in [PR #123](https://github.com/uvar-apps/eigenvista/pull/123),
+plus the Windows installer and native unsaved-changes confirmation from
+[PR #122](https://github.com/uvar-apps/eigenvista/pull/122).
+Build the Apple Silicon Mac ZIP, CachyOS x86_64 tarball and Windows 11 x64
+NSIS installer from the same clean 0.10.7 source. See the
+[release notes](releases/0.10.7.md) and [tracking issue](https://github.com/uvar-apps/eigenvista/issues/124).
+Citation uses the project concept DOI until a version-specific DOI is supplied.
+The metabox run below qualified the merged code in a 0.10.6 tester build.
+
 ## Windows AI connector and analysis CSV — 10 December 2026 (#120)
 
 The Windows follow-up uses branch `codex/windows-ai-connector` from

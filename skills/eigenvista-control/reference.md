@@ -1,6 +1,6 @@
 # EigenVista connector reference for agents
 
-EigenVista 0.10.6 retains the molecular-surface progress introduced in 0.10.2
+EigenVista 0.10.7 retains the molecular-surface progress introduced in 0.10.2
 (#97), shown in both the controls and viewport, including hidden Tools/Zen.
 Poll the existing `job.get` receipt:
 `progress.stage` reports `geometry`, `classify`, `mesh`, `assemble`, `measure`,
@@ -13,7 +13,7 @@ reported elapsed value instead. Wait for terminal job status rather than a
 stage reaching 100%. Cancel only the owned job. No new method or file-format
 feature is needed. These progress displays and elapsed metadata are included in 0.10.2.
 
-EigenVista 0.10.6: active selection has gold reticles; the latest typed
+EigenVista 0.10.7: active selection has gold reticles; the latest typed
 inspection pick has cyan rings for attributed atoms not already selected. These
 use shared `selection.set`/mouse state and `selection.get.lastPick`; normal
 inspection does not overwrite selection. `selection.clear` clears selection and
@@ -27,12 +27,13 @@ technical agent guidance; users can request all operations in ordinary language.
 
 EigenVista 0.8.0 is the first connector-enabled package. Older 0.7.2 apps and
 tester ZIPs predate it. Confirm the installed files and live capabilities
-rather than treating older versions as connector-enabled. The public native connector
-package targets macOS. A separate CachyOS x86_64 development package uses the same
-protocol; consult its Linux guide and qualification record rather than inferring
-support for every Linux distribution. Non-Unix attachment is unsupported.
+rather than treating older versions as connector-enabled. EigenVista 0.10.7
+packages the native connector for Apple Silicon Mac, CachyOS x86_64 and
+Windows 11 x64. On Windows, use the installed `eigenvista-ctl.exe` and the
+launcher under `AI-connector`. Use local approved paths and a private NTFS
+workspace. The connector refuses junctions and other reparse points.
 
-Use the current **0.10.6** package. The scientific-inspection methods below were
+Use the current **0.10.7** package. The scientific-inspection methods below were
 introduced in **0.10.0**. Older 0.8.0 downloads lack them. Use the application,
 helper and instructions supplied
 together, and inspect the connected app's live schemas. Do not promise features
@@ -47,6 +48,21 @@ from Fish; do not source its Bash contents. Its workspace/input options and
 private connection protocol match the Mac launcher. The helper only connects;
 it has no `launch` subcommand. Direct native startup uses the app executable
 and the control flags documented below.
+
+The Windows installation contains the following launch files:
+
+```text
+eigenvista-desktop.exe
+eigenvista-ctl.exe
+AI-connector/Start AI connection.cmd
+AI-connector/SKILL.md
+AI-connector/reference.md
+```
+
+Run the CMD launcher, or invoke `eigenvista-ctl.exe launch` with an optional
+absolute `--workspace` and additional approved `--input` directories. The
+default workspace is `Documents\EigenVista` in the user's Windows profile.
+The launcher prints the session note path. Keep the connection file private.
 
 The macOS package places these files inside the selected app bundle:
 
@@ -640,7 +656,7 @@ index-based biological settings and retains color mode when metadata exists;
 reload resets session choices. Keep settings and PNGs with the native document
 when the user wants a reproducible presentation.
 
-Version 0.10.6 has no application byte/count ceilings for files, wire frames,
+Version 0.10.7 has no application byte/count ceilings for files, wire frames,
 selectors, orbital batches, annotations, meshes or analysis caches. Approved
 roots remain explicit security grants, without a fixed root count. Grid presets
 are advisory: request a safe-integer resolution of at least two and preserve the

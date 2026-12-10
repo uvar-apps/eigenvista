@@ -1,6 +1,6 @@
 # Use the installed EigenVista app with your agent
 
-For a connector-enabled Windows 11 x64 build, open
+On Windows 11 x64, install EigenVista 0.10.7 and open
 `AI-connector\Start AI connection.cmd` in the installation folder. The
 [Windows setup guide](https://github.com/uvar-apps/eigenvista/blob/main/docs/windows.md#connect-an-ai-agent-on-windows)
 covers folder grants, the session note and native analysis CSV export.
@@ -17,8 +17,8 @@ see. Keep using Codex Desktop or CLI, Claude Code, Pi, OpenCode, or another
 agent with local terminal/file access. An image viewer lets the agent inspect
 and show actual exported pictures.
 
-**EigenVista 0.10.6 includes the AI connector.** For package availability and the
-Apple Silicon Mac download, use the [0.10.6 release page](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6).
+**EigenVista 0.10.7 includes the AI connector.** For package availability and the
+Mac, Linux and Windows downloads, use the [0.10.7 release page](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7).
 The app ships its prebuilt connection helper, launcher, instructions, examples
 and palettes. Check the included files below as well as the version; older
 packages such as 0.7.2 do not include them. If tools are missing, the agent should
@@ -38,23 +38,23 @@ desired grid resolution or SES spacing in ordinary language. The application
 keeps that request rather than reducing detail to fit an estimated memory budget;
 actual runtime/device constraints and recoverable allocation errors still apply.
 
-EigenVista 0.10.6 groups tools into **Molecule**, **Fields**, **Surfaces**
+EigenVista 0.10.7 groups tools into **Molecule**, **Fields**, **Surfaces**
 and **Appearance**. You do not have to operate them first. Ask for the outcome;
 the agent shares their document and calculations. Pane position and Zen are
 local presentation choices, not connector actions.
 
 For the optional accessibility palette, download
 [accessible-elements.json](https://uvar-apps.github.io/eigenvista/downloads/accessible-elements.json)
-into an authorized input folder, or use the copy included with 0.10.6 in the
+into an authorized input folder, or use the copy included with 0.10.7 in the
 ZIP's `Palettes/` directory or the app's connector `palettes/` directory.
 Then ask: “Load Accessible elements, use element coloring, turn on ambient
 occlusion, and save a transparent PNG of this molecule.” The agent can load the
-palette directly; no separate GUI step is required. The 0.10.6 package includes
+palette directly; no separate GUI step is required. The 0.10.7 package includes
 the palette; the original 0.10.2 ZIP predates it. Its fourteen-element coverage
 and remaining color ambiguities are documented in the
 [palette guide](https://github.com/uvar-apps/eigenvista/blob/main/palettes/README.md).
 
-Version 0.10.6 also offers an explicit replacement mode for exports
+Version 0.10.7 also offers an explicit replacement mode for exports
 to ExFAT drives. Ask for a new filename by default. If you want to replace a
 particular output, tell the agent explicitly; replacement may also replace a
 file created at that destination while export is running. Imported source files
@@ -70,7 +70,7 @@ session: the C₇H₁₀ HOMO (MO 26) on a 128³ grid with an X-ray finish.
 
 ## Choose the agent you already use
 
-The agent needs access to this Mac's terminal and files. A cloud-only chat
+The agent needs access to your computer's terminal and files. A cloud-only chat
 without that access cannot control the local app. Keep an existing working
 installation; choose only one agent if you need to install one.
 
@@ -169,20 +169,21 @@ earlier results.
 Paste this into your chosen local agent. It authorizes installation of a
 compatible binary package if needed, folder setup, a new enabled instance and
 connection checks. The agent handles the packaged launcher's commands. Only
-required Mac permissions, sign-in or a private-folder choice should need you.
+required operating-system permissions, sign-in or a private-folder choice should need you.
 
 ```text
 Set up EigenVista so you can operate its desktop window for me.
-Use the installed Mac application and the connection tools packaged inside it.
+Find my installed copy, or download and install EigenVista 0.10.7 for my
+platform from https://github.com/uvar-apps/eigenvista/releases. Use the Apple
+Silicon Mac ZIP, the CachyOS x86_64 Linux tarball or the Windows 11 x64 installer.
+Preserve existing copies and use a location my account can write. If I already
+have an older Windows installation, ask before upgrading it.
 
-Find EigenVista in Applications or the location I supplied. If I need a
-compatible app, I authorize downloading and installing the appropriate Mac
-binary package from https://github.com/uvar-apps/eigenvista/releases into an
-applications location I can write. Preserve existing app copies. Check that
-the package includes its connection helper, standalone instructions and
-"Start AI connection.command" launcher. Use the matching 0.10.6 Mac package; older packages
-such as 0.7.2 do not include them. If no compatible package is available, explain that clearly,
-show me the official release page and stop the setup.
+Find the packaged AI launcher. On Mac it is "Start AI connection.command" in
+the app bundle's AI-connector folder. On Linux it is "Start AI connection.sh"
+under share/eigenvista/AI-connector. On Windows it is "Start AI connection.cmd"
+in the installation folder's AI-connector subfolder. If the package is
+incompatible or the launcher is missing, show me the official release page.
 
 Read the standalone instructions in the app's AI-connector folder. If you
 need their public copies, use
@@ -203,7 +204,7 @@ app, helper, input, output, connection-file and session-note paths needed to
 continue. Keep the connection file's contents and credentials private.
 
 I authorize this installation and setup. Ask me to act only when a required
-Mac permission, sign-in or choice of a private data folder needs me. Keep my
+operating-system permission, sign-in or choice of a private data folder needs me. Keep my
 agent/model account settings unchanged.
 ```
 
@@ -252,7 +253,7 @@ no manual palette loading is needed.
 
 ## Say what matters in the view
 
-In EigenVista 0.10.6, ask “Select these atoms and show me which ones are
+In EigenVista 0.10.7, ask “Select these atoms and show me which ones are
 selected.” Gold reticles identify selected atoms; a cyan ring identifies the
 latest atom or bond inspected without adding it to the selection. Ask to clear
 the selection to remove both cues. Display-hidden atoms remain hidden, and the
@@ -278,7 +279,7 @@ density is nonnegative; an orbital amplitude is signed. Ask for a fixed range
 when comparing planes, or for a probe/profile when numbers matter. GUI users find
 these under **Fields → Quantitative field inspection**.
 
-In EigenVista 0.10.6, you can also say “Move this plane half an angstrom
+In EigenVista 0.10.7, you can also say “Move this plane half an angstrom
 along Z, keeping its contours, colors and resolution” or “Use only the last
 position I asked for.” The agent updates the existing plane and waits for the
 completed result. GUI users can leave **Auto-update plane** enabled, use a
@@ -287,7 +288,7 @@ an older app, the agent checks which update options it supports.
 
 ## Protect your work and wait for results
 
-In EigenVista 0.10.6, you can ask “How is the molecular surface coming
+In EigenVista 0.10.7, you can ask “How is the molecular surface coming
 along?” The agent can report the current phase, elapsed time and how much of the
 meshing phase has finished. A meshing percentage describes that phase rather
 than the whole calculation. Other phases report activity without an invented

@@ -1,5 +1,14 @@
 # EigenVista agent guide
 
+## EigenVista 0.10.7 (#124)
+
+This release brings the opt-in local AI connector and native analysis CSV export
+to Windows 11 x64. The same source revision builds the Mac, Linux and Windows
+packages. Consult the [0.10.7 release notes](docs/releases/0.10.7.md),
+[Windows guide](docs/windows.md) and [living handoff](docs/handoff.md) for
+packaging and verification. The Zenodo concept DOI identifies the project.
+The version-specific 0.10.6 DOI below remains tied to its original record.
+
 ## EigenVista 0.10.6 (#117)
 
 This release adds all-electron potential mapping on total-density meshes

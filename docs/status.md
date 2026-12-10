@@ -1,5 +1,12 @@
 # Implementation status
 
+## EigenVista 0.10.7 — 10 December 2026 (#124)
+
+The release includes the Windows AI connector and native analysis CSV
+export implemented in [PR #123](https://github.com/uvar-apps/eigenvista/pull/123).
+See the [0.10.7 release notes](releases/0.10.7.md) and [Windows guide](windows.md)
+for the current downloads, analysis workflow and platform qualifications.
+
 ## Windows 11 x64 preview · 10 December 2026 (#120)
 
 [PR #122](https://github.com/uvar-apps/eigenvista/pull/122) adds Windows
@@ -7,8 +14,8 @@ build support and fixes native confirmation when opening a file or example
 with unsaved changes. The tested unsigned installer is available on the
 [0.10.6 prerelease](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6)
 with its checksum, build information and matching source archive.
-The [Windows guide](windows.md) covers build setup and scope. Windows
-connector and analysis CSV support are tracked in #120.
+The [Windows guide](windows.md) covers build setup and scope. The
+connector and analysis CSV follow-up in #120 ships in 0.10.7.
 
 ## EigenVista 0.10.6 — 25 November 2026 (#117)
 

@@ -1,14 +1,13 @@
 # EigenVista
 
-Version **0.10.6** adds molecular electrostatic potential on total
-electron-density surfaces, a generic vertex-colored Phong shader, and
-depth-ordered blending for translucent custom shaders. See the
-[salicylic acid Gallery view](https://uvar-apps.github.io/eigenvista/gallery.html#salicylic-acid)
-and the [GUI and AI connector tutorial](https://uvar-apps.github.io/eigenvista/tutorials-electrostatic-potential.html).
+Version **0.10.7** adds the AI connector and native analysis CSV export
+to Windows 11 x64. Start a connected window with **Start AI connection.cmd**
+or use **Export analysis CSV** on a result in **Quantitative field inspection**.
+[Windows setup](https://uvar-apps.github.io/eigenvista/ai-install.html#windows-launcher)
 
-Release qualification is tracked in [#117](https://github.com/uvar-apps/eigenvista/issues/117).
-See the [0.10.6 notes](docs/releases/0.10.6.md) and [living handoff](docs/handoff.md)
-for package and validation details.
+See the [release notes](docs/releases/0.10.7.md) and [living handoff](docs/handoff.md)
+for the three platform builds and their validation. Release qualification is
+tracked in [#124](https://github.com/uvar-apps/eigenvista/issues/124).
 
 **Explore molecular orbitals, electron density and large molecular structures.**
 
@@ -16,16 +15,16 @@ EigenVista is a molecular and quantum chemistry viewer. Inspect the shape of an
 orbital, look inside a density surface with a custom shader, or reveal the folds
 of a large protein complex with ambient occlusion.
 
-**Version 0.10.6 — experimental previews for Apple Silicon Macs, CachyOS Linux x86_64 and Windows 11 x64.**
+**Version 0.10.7 — experimental previews for Apple Silicon Macs, CachyOS Linux x86_64 and Windows 11 x64.**
 
 The [Linux preview](docs/linux.md) targets CachyOS x86_64 and includes the
 viewer, converter and AI connector. Its implementation is merged through
 [PR #109](https://github.com/uvar-apps/eigenvista/pull/109), tracked by
 [#108](https://github.com/uvar-apps/eigenvista/issues/108). Read the
-[0.10.6 release notes](docs/releases/0.10.6.md) for each platform's measured
+[0.10.7 release notes](docs/releases/0.10.7.md) for each platform's measured
 archive and source identity. Other Linux distributions remain unqualified.
 
-**[Download 0.10.6 for Mac, Linux or Windows](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6)** ·
+**[Download 0.10.7 for Mac, Linux or Windows](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7)** ·
 [Installation](https://uvar-apps.github.io/eigenvista/install.html) ·
 [Manual](https://uvar-apps.github.io/eigenvista/reference.html) ·
 [Tutorials](https://uvar-apps.github.io/eigenvista/tutorials.html) ·
@@ -59,8 +58,8 @@ with English narration and synchronized captions.
   structure; isolate components; combine atomic views with backbone traces,
   tubes, ribbons and strand-arrow cartoons.
 - **AI-enabled viewing.** Ask Codex, Claude Code, Pi, OpenCode or another local
-  agent to explore molecules and export figures. The Mac app includes its
-  connection helper and setup instructions; no source checkout is needed.
+  agent to explore molecules and export figures. All three packages include a
+  connection helper, launcher and setup instructions.
 - **Views worth keeping.** Save molecular data and generated meshes together in
   an `.eigenvista` file. Export the current view as a PNG, including a transparent
   background for figures and slides.
@@ -73,7 +72,7 @@ imports.
 
 ## A wider workspace and scientific inspection
 
-EigenVista 0.10.6 uses a single resizable tools pane, with four tabs:
+EigenVista 0.10.7 uses a single resizable tools pane, with four tabs:
 **Molecule**, **Fields**, **Surfaces** and **Appearance**. Put it on either side,
 widen it to let widgets flow into two columns, or hide it to reclaim the view.
 Zen mode removes the surrounding interface; fullscreen is a separate action.
@@ -93,8 +92,8 @@ choose an orbital and **Plane / contours**, then **Create plane**. The color bar
 reports signed orbital amplitude; choose an electron-density field for density.
 Read the [user guide](docs/user-guide.md) for probes, contours and line profiles.
 
-These additions are included in the **0.10.6 Mac download** and its bundled AI
-connector. Read the [0.10.6 release notes](docs/releases/0.10.6.md).
+These tools are included in the Mac, Linux and Windows downloads and their
+bundled AI connectors. Read the [0.10.7 release notes](docs/releases/0.10.7.md).
 The [workspace design](docs/design/2026-11-17-simple-workspace-pane.md)
 records the approved layout; [handoff](docs/handoff.md) records current
 validation and delivery. The local `v0.9.0` tag remains the earlier scientific
@@ -102,15 +101,15 @@ inspection checkpoint.
 
 ## Start here
 
-Version **0.10.6** provides experimental **Apple Silicon Mac** and
-**CachyOS Linux x86_64** packages with the app, examples, shader presets,
+Version **0.10.7** provides experimental **Apple Silicon Mac**,
+**CachyOS Linux x86_64** and **Windows 11 x64** packages with the app, examples, shader presets,
 palettes, converter and a ready-to-use AI connector. Follow the
 [installation guide](https://uvar-apps.github.io/eigenvista/install.html).
 The Mac app is ad-hoc signed and not Apple-notarized. Linux uses system GTK 3
 and WebKitGTK 4.1 and requires a graphical display; its standalone converter can
 run over SSH. The [Windows 11 x64 installer](https://uvar-apps.github.io/eigenvista/install.html#windows)
-is an unsigned per-user preview with the viewer, converter, examples, palettes
-and shaders. The AI connector is available in the Mac and Linux packages.
+is an unsigned per-user preview that uses WebView2.
+[Connect an agent on Windows](https://uvar-apps.github.io/eigenvista/ai-install.html#windows-launcher).
 
 - [Explore orbitals and density](https://uvar-apps.github.io/eigenvista/tutorials-orbitals.html)
   with a supplied Molden calculation.
@@ -136,12 +135,14 @@ documentation and gallery.
 ## Cite EigenVista
 
 Varetto, U. (2026). *EigenVista: molecular and quantum chemistry visualization*
-(Version 0.10.6) [Computer software]. Zenodo.
-[DOI 10.5281/zenodo.24529041](https://doi.org/10.5281/zenodo.24529041)
+(Version 0.10.7) [Computer software]. GitHub.
+[Version 0.10.7 release](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7)
 
 Machine-readable metadata is in [CITATION.cff](CITATION.cff). The
 [concept DOI 10.5281/zenodo.24246123](https://doi.org/10.5281/zenodo.24246123)
-identifies EigenVista across all versions. The 0.10.5 archive is available at
+identifies EigenVista across all versions. The 0.10.6 archive is available at
+[DOI 10.5281/zenodo.24529041](https://doi.org/10.5281/zenodo.24529041).
+The 0.10.5 archive is available at
 [DOI 10.5281/zenodo.24453689](https://doi.org/10.5281/zenodo.24453689).
 The 0.10.4 archive is available at
 [DOI 10.5281/zenodo.24452126](https://doi.org/10.5281/zenodo.24452126).
@@ -177,9 +178,9 @@ scientific data and saved meshes. New saves use EigenVista format identifiers
 and are not guaranteed readable by older Molekel builds, even when saved with
 a `.molekel` filename. See the [native profile](docs/preview-format.md).
 
-**Current release:** version **0.10.6**, a development preview, combines the wider
+**Current release:** version **0.10.7**, a development preview, combines the wider
 workspace with the scientific-inspection workflows above. See
-[0.10.6 notes](docs/releases/0.10.6.md) and
+[0.10.7 notes](docs/releases/0.10.7.md) and
 [current status](docs/status.md) for qualification and delivery.
 
 Version **0.8.0** introduced AI-enabled viewing through an external local
@@ -301,8 +302,8 @@ npm run test:packaging # Packaging safety and license-notice regression tests
 Stop an independently started Vite server before `npm run desktop`. Install Playwright's browsers once with `npm exec playwright -- install chromium webkit`, using the temporary-directory variables above.
 
 For sharing with friends, see [tester packaging](docs/tester-packaging.md).
-The [0.10.6 release page](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.6)
-provides the rebuilt ZIP, checksum and build metadata. Check
+The [0.10.7 release page](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7)
+provides Mac, Linux and Windows downloads, checksums and build metadata. Check
 [status](docs/status.md) for verified source, SHA256 and local
 verification evidence. The [0.7.1 release](https://github.com/uvar-apps/eigenvista/releases/tag/v0.7.1)
 retains its original verified package; older releases are not updated in place.
