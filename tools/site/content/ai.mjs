@@ -1,6 +1,6 @@
 // Installed-app guidance; the published pages contain no executable scripts.
 import { application } from "../application.mjs";
-import { release } from "../release.mjs";
+import { connectorPlatforms, release } from "../release.mjs";
 import { agentWorkspaceNote } from "./workspace.mjs";
 const code = (value) =>
   `<pre class="wrap-code"><code>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code></pre>`;
@@ -8,12 +8,12 @@ const code = (value) =>
 const setupPrompt = `Set up EigenVista so you can operate its desktop window for me.
 Use the installed application and the connection tools packaged with it.
 
-Check my operating system and CPU, then find EigenVista in Applications or the
-location I supplied. If I need a compatible app, I authorize downloading and
+Check my operating system and CPU, then find my installed copy of EigenVista or
+use the location I supplied. If I need a compatible app, I authorize downloading and
 installing the appropriate binary package from https://github.com/uvar-apps/eigenvista/releases
 into a location I can write. Use the current ${release.version} Apple Silicon Mac
-package or the CachyOS-tested Linux x86_64 package. Preserve existing app copies
-and retain the complete downloaded package. If no compatible package is available,
+package${release.windows?.aiConnector ? ", the CachyOS-tested Linux x86_64 package, or the Windows 11 x64 installer" : " or the CachyOS-tested Linux x86_64 package"}.
+Preserve existing app copies and retain the complete downloaded package.${release.windows?.aiConnector ? "\nAsk before upgrading an existing Windows installation." : ""} If no compatible package is available,
 explain that clearly, show me the official release page and stop the setup.
 
 Check that the package includes its connection helper, standalone instructions
@@ -22,7 +22,11 @@ and packaged launcher. On Mac these are inside EigenVista.app; use
 share/eigenvista/AI-connector/Start AI connection.sh. Run that Bash launcher
 normally from Fish rather than sourcing it. Check the Linux runtime requirements
 and that a graphical display is available. Ask before installing system libraries,
-changing drivers or setting up a display. Do not compile the application.
+changing drivers or setting up a display.${release.windows?.aiConnector ? `
+On Windows, run "Start AI connection.cmd" in the installation folder's
+AI-connector subfolder. Use the current Windows account and a local NTFS
+workspace. Ask if Windows requires me to approve the installer.` : ""}
+Use the prebuilt package.
 
 Read the standalone instructions in the package's AI-connector folder. If you
 need their public copies, use
@@ -61,6 +65,21 @@ ${code(`"./share/eigenvista/AI-connector/Start AI connection.sh" --workspace "$H
 <p>Approve only the folders you intend to use. With no options, the persistent workspace and fresh per-session results follow the layout below. The app still needs a graphical display when driven by an agent; a plain SSH session does not supply one.</p>
 ` : "";
 
+const windowsSetup = release.windows?.aiConnector ? `
+<h2 id="windows-launcher">Manual setup on Windows</h2>
+<ol>
+  <li>Install <a href="install.html#windows">EigenVista for Windows 11 x64</a> and open the installation folder shown in Setup.</li>
+  <li>Open <strong>AI-connector</strong> and double-click <strong>Start AI connection.cmd</strong>. It starts a connected EigenVista window.</li>
+  <li>Keep the launcher terminal open. Give your agent the printed <strong>session-note.txt</strong> path. Keep the connection file’s contents private.</li>
+</ol>
+<p>Put your chosen files in <strong>Documents → EigenVista → Inputs</strong> in your Windows user profile. The bundled examples and palettes are also available. Each session has a fresh <strong>Results</strong> folder.</p>
+<details><summary>Use a different workspace or approve another folder</summary>
+<p>Open PowerShell in the installation folder and supply absolute paths to local directories. Choose an NTFS workspace.</p>
+${code(String.raw`& .\eigenvista-ctl.exe launch --workspace "C:\path\to\EigenVista Workspace" --input "D:\Molecular Inputs"`)}
+<p>Repeat <code>--input</code> for each additional folder you approve. Network paths and directory junctions are refused.</p></details>
+<p>Try asking your agent to open the bundled water calculation, make a line profile through its electron density, and save a CSV in Results. To export from the app, follow the <a href="reference-inspection.html#analysis-csv">analysis CSV steps</a>.</p>
+` : "";
+
 export default [
   {
     file: "ai.html",
@@ -72,7 +91,7 @@ export default [
     body: `
 <p class="lede">Find an orbital, reveal a density surface, load a palette or focus on one protein chain. Tell your agent what you want and watch the same EigenVista window respond.</p>
 ${agentWorkspaceNote}
-<div class="notice"><strong>Included in EigenVista ${release.version} for ${release.linux ? "Mac and Linux" : "Mac"}.</strong> The app ships its connection helper, launcher, agent instructions and examples together. <a href="ai-install.html">Set up your agent</a> and start exploring with ordinary prompts.</div>
+<div class="notice"><strong>Included in EigenVista ${release.version} for ${connectorPlatforms}.</strong> The app ships its connection helper, launcher, agent instructions and examples together. <a href="ai-install.html">Set up your agent</a> and start exploring with ordinary prompts.</div>
 <div class="actions"><a class="button primary" href="ai-install.html">Connect the installed app →</a><a class="button" href="ai-guide.html">What to ask your agent →</a></div>
 <figure class="plate"><div class="plate-label"><span>RECORDED AGENT SESSION</span><span>C₇H₁₀ / HOMO</span></div><a href="assets/media/ai-session-xray.webp"><img src="assets/media/ai-session-xray.webp" width="1700" height="1328" alt="Translucent cyan orbital lobes surround the carbon and hydrogen framework of C7H10 on a dark blue background" fetchpriority="high"></a><figcaption>An actual app export from a recorded external-agent session: the C₇H₁₀ HOMO (MO 26), on a 128³ grid, with an X-ray finish. <a href="ai-tutorial-orbitals.html">Follow the orbital workflow →</a></figcaption></figure>
 
@@ -86,7 +105,7 @@ ${agentWorkspaceNote}
 
 <h2 id="connection">The app includes the connection tools</h2>
 <div class="notice"><strong>Explore scientific inspection in ${application.version}.</strong> Ask for geometry measurements/labels, ligand neighborhoods, SES/SAS molecular surfaces, and quantitative field probes/planes/profiles. The ${release.version} packages and their connectors include the core inspection workflows. ${application.status === "published" ? `It also includes visible atom picks, plane-update controls and detailed molecular-surface progress.` : `The new selection, plane-update and surface-progress behavior is available in the ${application.version} test build.`} Ask your agent to confirm available features when connecting to an older or custom app. A HOMO plane shows signed amplitude ψ; a total-density plane shows nonnegative electron density. <a href="reference-inspection.html">Read the scientific-inspection manual →</a></div>
-<p>A compatible EigenVista package ships its connection helper, standalone agent instructions, launcher, examples and palettes together. You do not need a separate MCP plugin. Your agent reads those instructions and handles discovery, commands and progress checks. The connector is available on Mac and Linux.</p>
+<p>A compatible EigenVista package ships its connection helper, standalone agent instructions, launcher, examples and palettes together. You do not need a separate MCP plugin. Your agent reads those instructions and handles discovery, commands and progress checks.</p>
 <p>Use <strong>Codex Desktop or CLI, Claude Code, Pi, OpenCode</strong>, or another agent with local terminal and file access. Codex Desktop already has terminal access; its CLI is optional. An image viewer lets the agent inspect and show actual PNG exports. There is no chat box or model account inside EigenVista; you keep using your chosen agent.</p>
 
 <h2 id="setup">Two ways to get connected</h2>
@@ -107,10 +126,10 @@ ${agentWorkspaceNote}
     section: "ai",
     number: "07.A",
     description:
-      "Set up a connector-enabled EigenVista Mac or Linux package with its bundled launcher, or give your agent one prompt to install and connect it for you.",
+      "Connect an agent to your installed EigenVista package with the launcher, or give your agent one prompt to install and connect it for you.",
     body: `
 <p class="lede">Use the connection tools already included in your package. Open its launcher yourself, or give your agent the setup prompt and let it handle the installation and connection.</p>
-<div class="notice"><strong>Use EigenVista ${release.version} for ${release.linux ? "Mac or Linux" : "Mac"}.</strong> Its connection helper, launcher, instructions, examples and palettes are included together. <a href="install.html">Download and install EigenVista</a>, then choose the setup method below. Check the included files when using an older or custom package. The Windows preview supports the GUI workflow.</div>
+<div class="notice"><strong>Use EigenVista ${release.version} for ${connectorPlatforms}.</strong> Its connection helper, launcher, instructions, examples and palettes are included together. <a href="install.html">Download and install EigenVista</a>, then choose the setup method below. Check the included files when using an older or custom package.</div>
 
 <h2 id="agents">Choose the agent you already use</h2>
 <p>Your agent needs local terminal/file access and, to inspect exported pictures, an image viewer. A cloud-only chat without access to the computer running EigenVista cannot control its local app. Keep an existing working agent installation; choose only one if you need to install one.</p>
@@ -125,7 +144,7 @@ ${agentWorkspaceNote}
 ${agentSources}
 
 <h2 id="package">Check the compatible app package</h2>
-<p>Use the download for your operating system and CPU. No source checkout, compiler or separate MCP server is needed. ${release.linux ? `<a href="#linux-launcher">Linux setup is below</a>; its launcher and helper have different locations from the Mac app.` : ""}</p>
+<p>Use the download for your operating system and CPU. No source checkout, compiler or separate MCP server is needed. ${release.linux ? `<a href="#linux-launcher">Linux setup is below</a>.` : ""}${release.windows?.aiConnector ? ` <a href="#windows-launcher">Go to Windows setup</a>.` : ""}</p>
 <h3>Mac package</h3>
 <p>Install the current EigenVista ${release.version} Mac package from the <a href="https://github.com/uvar-apps/eigenvista/releases">official release page ↗</a>. Follow the <a href="install.html">normal Mac installation guide</a>. The connection tools below must be included:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Inside EigenVista.app</th><th scope="col">Purpose</th></tr></thead><tbody>
@@ -144,8 +163,9 @@ ${code(String.raw`"/Applications/EigenVista.app/Contents/Resources/AI-connector/
 <p>The launcher starts one new enabled EigenVista window. It does not stop or restart other windows. Ordinary app startup does not open a connection.</p>
 
 ${linuxSetup}
+${windowsSetup}
 <h2 id="folders">Your inputs persist; each session gets new results</h2>
-<p>With no options, the launcher uses <code>~/Documents/EigenVista</code>:</p>
+<p>The launcher places the workspace in your Documents folder by default.${release.windows?.aiConnector ? " On Windows it uses your Windows user profile." : ""}</p>
 <ul><li><code>Inputs/</code> is a persistent folder for molecular files you want the agent to use.</li><li><code>Sessions/session.XXXXXX/Results/</code> is a fresh results directory for each launch.</li><li>A private connection file lives in that session directory, outside Results. The launcher prints its filename and writes a nonsecret session note with the paths.</li><li>The bundled examples and palettes are available too. Ask the agent to use MatterViz Pastel; you do not need to load it manually.</li></ul>
 <p>Copy your chosen molecular files into Inputs, preserving originals. To allow another existing data folder, use the launcher's repeatable <code>--input</code> option or ask the agent to set up that approved folder for you. A different <code>--workspace</code> chooses the persistent base directory. Only approve the specific folders you want the agent to use.</p>
 <details><summary>On Mac: choose the workspace and another input folder</summary>

@@ -219,7 +219,7 @@ for (const [engine, launcher] of [
       const notice = await page.locator("[data-unreleased-inspection]").textContent();
       assert(notice.includes(`EigenVista ${application.version}`));
       if (published) {
-        assert(notice.includes(`The ${release.version} Mac download includes the four-tab workspace and the scientific-inspection controls described here, through both the GUI and its bundled AI connector.`));
+        assert(notice.includes(`The ${release.version} download includes the four-tab workspace and the scientific-inspection controls described here, through both the GUI and its bundled AI connector.`));
         assert(!notice.includes(`not included in the published ${release.version} download`));
       } else {
         assert(notice.includes(`not included in the published ${release.version} download`));
@@ -236,12 +236,16 @@ for (const [engine, launcher] of [
     const development = page.locator("[data-current-development]");
     if (published) {
       assert((await development.textContent()).includes(`${release.version} · Available for ${release.windows ? "Mac, Linux and Windows" : release.linux ? "Mac and Linux" : "Mac"}.`));
-      assert((await development.textContent()).includes(`${release.linux ? "The Mac and Linux downloads include" : "The Mac download includes"} this workspace, the scientific tools and the AI connector.`));
     } else {
       assert((await development.textContent()).includes(`${application.version} · Unreleased test build`));
       assert((await development.textContent()).includes(`published downloads below are version ${release.version}`));
     }
-    assert.equal(await development.getByRole("link").getAttribute("href"), "tutorials-electrostatic-potential.html");
+    if (published && release.windows?.aiConnector) {
+      assert.equal(await development.getByRole("link", { name: "AI connector" }).getAttribute("href"), "ai-install.html#windows-launcher");
+      assert.equal(await development.getByRole("link", { name: "analysis CSV export" }).getAttribute("href"), "reference-inspection.html#analysis-csv");
+    } else {
+      assert.equal(await development.getByRole("link").getAttribute("href"), "tutorials-electrostatic-potential.html");
+    }
     assert.equal(await page.getByRole("link", { name: "Download for Mac" }).getAttribute("href"), `${release.base}${release.stem}.zip`);
     if (release.linux) {
       const linux = release.linux;
@@ -289,6 +293,21 @@ for (const [engine, launcher] of [
       const checksum = page.locator("pre").filter({ hasText: windows.installerSha256 });
       const widths = await checksum.evaluate(node => ({ visible: node.clientWidth, content: node.scrollWidth }));
       assert(widths.visible > 0 && widths.content <= widths.visible, "The Windows checksum wraps at phone width");
+      if (windows.aiConnector) {
+        await page.getByRole("link", { name: "Windows AI setup steps" }).click();
+        const launcher = page.getByRole("heading", { name: "Manual setup on Windows" });
+        await launcher.waitFor();
+        assert.equal(new URL(page.url()).hash, "#windows-launcher");
+        const option = page.getByText("Use a different workspace or approve another folder");
+        await option.click();
+        const powerShell = page.locator("pre").filter({ hasText: "eigenvista-ctl.exe launch" });
+        assert((await powerShell.textContent()).includes(String.raw`.\eigenvista-ctl.exe launch`));
+        const commandWidths = await powerShell.evaluate(node => ({ visible: node.clientWidth, content: node.scrollWidth }));
+        assert(commandWidths.visible > 0 && commandWidths.content <= commandWidths.visible, "The Windows launcher command wraps at phone width");
+        await page.getByRole("link", { name: "analysis CSV steps" }).click();
+        await page.getByRole("heading", { name: "Export an analysis CSV on Windows" }).waitFor();
+        assert.equal(new URL(page.url()).hash, "#analysis-csv");
+      }
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.goto(base);
     }

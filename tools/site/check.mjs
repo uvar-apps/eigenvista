@@ -93,7 +93,7 @@ for (const name of inspectionPages) {
   assertUserLanguage(name, content);
   assert(content.includes("data-unreleased-inspection") && content.includes(`EigenVista ${application.version}`), `Inspection availability and exact version: ${name}`);
   if (published) {
-    assert(content.includes(`The ${release.version} Mac download includes the four-tab workspace and the scientific-inspection controls described here, through both the GUI and its bundled AI connector.`), `Released inspection tools are available in the actual package: ${name}`);
+    assert(content.includes(`The ${release.version} download includes the four-tab workspace and the scientific-inspection controls described here, through both the GUI and its bundled AI connector.`), `Released inspection tools are available in the actual package: ${name}`);
     assert(!content.includes(`not included in the published ${release.version} download`), `No obsolete feature exclusion for the current package: ${name}`);
   } else {
     assert(content.includes(`not included in the published ${release.version} download`), `New source features must not masquerade as published: ${name}`);
@@ -304,9 +304,11 @@ assert.equal(application.publishedVersion, release.version);
 assert(html.get("index.html").includes("data-current-development"), "Homepage explicitly explains current availability");
 if (published) {
   assert(html.get("index.html").includes(`${release.version} · Available for ${release.windows ? "Mac, Linux and Windows" : release.linux ? "Mac and Linux" : "Mac"}.`));
-  assert(html.get("index.html").includes(`${release.linux ? "The Mac and Linux downloads include" : "The Mac download includes"} this workspace, the scientific tools and the AI connector.`));
-  assert(html.get("install.html").replace(/<[^>]*>/g, "").includes(`${release.linux ? "The Mac and Linux packages include" : "The ZIP includes"} the four-tab Tools pane, scientific-inspection controls and AI connector described in this manual.`));
-  assert(html.get("about.html").includes(`href="https://doi.org/${release.doi}">${release.doi}</a>`), "Current released-version citation DOI");
+  assert(html.get("install.html").replace(/<[^>]*>/g, "").includes(`${release.windows?.aiConnector ? "All three packages include" : release.linux ? "The Mac and Linux packages include" : "The ZIP includes"} the four-tab Tools pane, scientific-inspection controls and AI connector described in this manual.`));
+  const citationLink = release.doi === "10.5281/zenodo.24246123"
+    ? `href="${release.url}">Version ${release.version} release</a>`
+    : `href="https://doi.org/${release.doi}">${release.doi}</a>`;
+  assert(html.get("about.html").includes(citationLink), "Current released-version citation");
 } else {
   assert(html.get("index.html").includes(`The published downloads below are version ${release.version}`));
   assert(html.get("about.html").includes(`(Version ${release.version}) [Computer software]`), "Development source retains the published-version citation");
@@ -346,9 +348,20 @@ if (release.windows) {
   for (const file of [windows.installer, windows.installer + ".sha256", windows.buildInfo, windows.sourceArchive])
     assert(install.includes(`href="${release.base}${file}"`), `Windows download includes ${file}`);
   assert(html.get("index.html").includes(`href="${release.base}${windows.installer}"`));
-  for (const token of ["Windows 11 x64", "WebView2 Runtime", "Get-FileHash", windows.installerSha256, "Windows analysis CSV export is pending"])
+  for (const token of ["Windows 11 x64", "WebView2 Runtime", "Get-FileHash", windows.installerSha256])
     assert(install.includes(token), `Complete installed Windows workflow: ${token}`);
   assert(html.get("about.html").includes(`https://github.com/uvar-apps/eigenvista/tree/${windows.source}`));
+  if (windows.aiConnector) {
+    assert.equal(windows.source, release.source);
+    assert.equal(release.linux?.source, release.source);
+    assert(install.includes('href="ai-install.html#windows-launcher"'));
+    assert(install.includes('href="reference-inspection.html#analysis-csv"'));
+    const ai = html.get("ai-install.html");
+    for (const token of ['id="windows-launcher"', "Start AI connection.cmd", "session-note.txt", "eigenvista-ctl.exe launch", "Windows 11 x64 installer"])
+      assert(ai.includes(token), `Complete installed Windows AI workflow: ${token}`);
+    assert(html.get("reference-inspection.html").includes('id="analysis-csv"'));
+    assert(!html.get("tutorials-electrostatic-potential.html").includes("Use Mac or Linux for the agent workflow"));
+  }
 }
 assert(html.get("about.html").includes("This version-specific DOI identifies the released 0.8.0 archive"), "Historical DOI remains attributed to its actual archive");
 assert(html.get("about.html").includes('href="https://doi.org/10.5281/zenodo.24246123"'));

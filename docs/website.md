@@ -1,5 +1,18 @@
 # User-facing website
 
+## EigenVista 0.10.7 — 10 December 2026 (#124)
+
+The homepage links to Windows AI setup and analysis CSV export. Install covers
+the per-user WebView2 package, its checksum, and the locations of the launcher
+and examples. The AI setup page gives both Explorer steps and a copyable
+agent prompt for Mac, Linux and Windows. The scientific-inspection reference
+and quantitative-field tutorial show where to export CSV and how to choose
+the destination in the Windows Save dialog.
+
+The release metadata uses the three qualified builds from the same source
+tag. The About page links the 0.10.7 GitHub release and the project concept DOI,
+and retains the distinct DOI for the 0.10.6 Zenodo archive.
+
 ## Windows 0.10.6 download · 10 December 2026 (#120)
 
 The homepage offers the verified Windows 11 x64 installer. Install explains

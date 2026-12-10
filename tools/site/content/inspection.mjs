@@ -3,7 +3,7 @@ import { release } from "../release.mjs";
 import { surfaceAoComparison } from "./surface-ao.mjs";
 import { workspaceFigure } from "./workspace.mjs";
 
-const development = `<div class="notice" data-unreleased-inspection><strong>EigenVista ${application.version} · Scientific inspection.</strong> ${application.status === "published" ? `The ${release.version} Mac download includes the four-tab workspace and the scientific-inspection controls described here, through both the GUI and its bundled AI connector. It also includes visible atom picks, automatic field-plane updates and detailed molecular-surface progress.` : `The selection markers, automatic plane updates and detailed molecular-surface progress described here are available in the ${application.version} test build and are not included in the published ${release.version} download.`} If you are using an older app, update it before following these workflows.</div>`;
+const development = `<div class="notice" data-unreleased-inspection><strong>EigenVista ${application.version} · Scientific inspection.</strong> ${application.status === "published" ? `The ${release.version} download includes the four-tab workspace and the scientific-inspection controls described here, through both the GUI and its bundled AI connector. It also includes visible atom picks, automatic field-plane updates and detailed molecular-surface progress.` : `Windows analysis CSV is in the ${application.version} test build. It is not included in the published ${release.version} download.`} If you are using an older app, update it before following these workflows.</div>`;
 const figure = (file, alt, caption) =>
   `<figure class="plate"><a href="assets/inspection/${file}.webp"><img src="assets/inspection/${file}.webp" width="1650" height="1232" loading="lazy" alt="${alt}"></a><figcaption>${caption} Actual pre-release app export; original proportions retained. <a href="assets/inspection/provenance.json">Capture provenance</a>.</figcaption></figure>`;
 const prompt = (text) => `<pre><code>${text}</code></pre>`;
@@ -72,6 +72,14 @@ ${workspaceFigure("homo-analysis-right", "The Fields tab and Quantitative field 
 <p>Use <strong>Show numeric key</strong> for a quantitative slice's continuous colorbar. <strong>Show current field rendering key</strong> is different: it identifies the actual signed isovalues of mesh/raycast or the two-color volume's opacity transfer. It does not invent a continuous linear scale for those modes.</p>
 ${workspaceFigure("homo-analysis-zen", "The same C7H10 signed HOMO section in Zen, with its colorbar and contours retained and minimal controls at the upper right", "Zen gives the same molecular section the full window while retaining its quantitative key and contours. Exit Zen or Tools returns to the pane; hiding controls does not change the analysis.")}
 <p><strong>Numerical samples and provenance</strong> and <strong>Export analysis CSV</strong> keep coordinates, values/units, domain status, method and source identity. CSV reports coordinates/profile distances in Å and values in the chosen display/export unit. Finite numerical data can remain inspectable/exportable when a particular 3D depiction reaches its graphics-precision limit; read the displayed explanation.</p>
+
+${release.windows?.aiConnector ? `<h2 id="analysis-csv">Export an analysis CSV on Windows</h2>
+<ol>
+  <li>Open a Molden or Gaussian cube file. In <strong>Fields → Quantitative field inspection</strong>, choose a field and create a point probe, plane or line profile.</li>
+  <li>On the accepted result, choose <strong>Export analysis CSV</strong>. In the Windows Save dialog, enter a new <code>.csv</code> filename.</li>
+  <li>Open the saved table to inspect the samples, units and method. A second export to the same path preserves the existing file.</li>
+</ol>
+<p>In a connected session, you can also ask your agent to save the analysis as CSV in Results. <a href="tutorials-quantitative-fields.html#profile">Follow a worked orbital profile</a>.</p>` : ""}
 
 <h2 id="keep">Keep the scientific result</h2>
 <p>Save retains named selections, label and measurement definitions, SES/SAS meshes with provenance, and accepted numerical definitions, caches, interpretation and local appearance. Reopening restores cached fields and meshes without silently recomputing them. Use the current ${application.version} app; these document capabilities were introduced in 0.10.0 and are not readable by older 0.8.0 packages.</p>
@@ -173,6 +181,7 @@ ${figure("orbital-slice", "An oblique view of a signed HOMO slice with the molec
 <h2 id="profile">4. Plot a profile along the measured bond</h2>
 <p>Select atoms <strong>1, 2</strong> in order. Create a <strong>Line profile</strong> from selected atoms with <strong>257 samples</strong>. Both endpoints are included, and the distance axis should span approximately <strong>1.525 Å</strong>. Read the values and any sign changes rather than interpreting only a hue.</p>
 <p>Use <strong>Numerical samples and provenance</strong> to page the accepted values. <strong>Export analysis CSV</strong> keeps coordinates/profile distances in Å, values in the selected display/export scalar unit, and method/source information. A profile is not a line integral or a bond-order calculation.</p>
+${release.windows?.aiConnector ? `<p>On Windows, choose a new filename in the native Save dialog. <a href="reference-inspection.html#analysis-csv">Windows CSV export details</a>.</p>` : ""}
 <h2 id="cube">5. Apply the workflow to an unknown cube field</h2>
 <p>The <a href="downloads/complex-field.cube" download>29-atom cube example</a> contains an 84 × 84 × 84 scalar grid, with sampled values between 0 and 1. Its supplied meaning/units are unspecified. You can probe, slice, contour and export numerical values without inventing an identity such as electron density or ELF from the filename.</p>
 <p>Declare a meaning only when you have producer provenance. Outside the finite grid, a probe is marked outside, a plane has missing regions and a profile has gaps. Those samples are not zeros or extrapolated values. Finer interpolation does not add information to the original grid.</p>

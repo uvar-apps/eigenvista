@@ -1,24 +1,24 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Set up a connector-enabled EigenVista Mac or Linux package with its bundled launcher, or give your agent one prompt to install and connect it for you."><meta name="theme-color" content="#ecebe4">
+<meta name="description" content="Connect an agent to your installed EigenVista package with the launcher, or give your agent one prompt to install and connect it for you."><meta name="theme-color" content="#ecebe4">
 
 
 <title>Connect the installed EigenVista app — EigenVista</title><link rel="canonical" href="https://uvar-apps.github.io/eigenvista/ai-install.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="EigenVista">
-<meta property="og:title" content="Connect the installed EigenVista app — EigenVista"><meta property="og:description" content="Set up a connector-enabled EigenVista Mac or Linux package with its bundled launcher, or give your agent one prompt to install and connect it for you."><meta property="og:url" content="https://uvar-apps.github.io/eigenvista/ai-install.html">
+<meta property="og:title" content="Connect the installed EigenVista app — EigenVista"><meta property="og:description" content="Connect an agent to your installed EigenVista package with the launcher, or give your agent one prompt to install and connect it for you."><meta property="og:url" content="https://uvar-apps.github.io/eigenvista/ai-install.html">
 <meta property="og:image" content="https://uvar-apps.github.io/eigenvista/assets/social/eigenvista-social.png?v=e85c377060bf"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="EigenVista: an electron-density X-ray surface beside the 1AON molecular complex with ambient occlusion and Pastel atom colors">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Connect the installed EigenVista app — EigenVista"><meta name="twitter:description" content="Set up a connector-enabled EigenVista Mac or Linux package with its bundled launcher, or give your agent one prompt to install and connect it for you."><meta name="twitter:image" content="https://uvar-apps.github.io/eigenvista/assets/social/eigenvista-social.png?v=e85c377060bf"><meta name="twitter:image:alt" content="EigenVista X-ray density rendering and molecular ambient occlusion on 1AON">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Connect the installed EigenVista app — EigenVista"><meta name="twitter:description" content="Connect an agent to your installed EigenVista package with the launcher, or give your agent one prompt to install and connect it for you."><meta name="twitter:image" content="https://uvar-apps.github.io/eigenvista/assets/social/eigenvista-social.png?v=e85c377060bf"><meta name="twitter:image:alt" content="EigenVista X-ray density rendering and molecular ambient occlusion on 1AON">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/site.css?v=aacf47004543">
 <script src="assets/site.js" defer></script></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="./"><img src="assets/favicon.svg" width="32" height="32" alt=""><span>EigenVista</span><small data-application-version>0.10.6</small></a>
+<header class="top"><a class="brand" href="./"><img src="assets/favicon.svg" width="32" height="32" alt=""><span>EigenVista</span><small data-application-version>0.10.7</small></a>
 <nav aria-label="Main navigation"><a href="./">Home</a><a href="install.html">Install</a><a href="reference.html">Manual</a><a href="surface-shaders.html">Shaders</a><a href="ai.html" aria-current="page">AI</a><a href="tutorials.html">Tutorials</a><a href="gallery.html">Gallery</a><a href="about.html">About</a></nav>
 <div class="site-tools"><button type="button" data-search-open hidden aria-haspopup="dialog">Search <kbd>/</kbd></button><button type="button" data-theme-toggle hidden aria-label="Switch color theme">Dark</button></div></header>
 <div class="element-strip" aria-hidden="true"></div>
-<main id="main" tabindex="-1"><div class="page-heading"><p class="eyebrow">07.A / EIGENVISTA FIELD MANUAL</p><h1>Connect the installed EigenVista app<span class="accent">.</span></h1></div><div class="article-layout"><aside class="toc" aria-label="On this page"><p class="eyebrow">On this page</p><a href="#agents">Choose the agent you already use</a><a href="#package">Check the compatible app package</a><a href="#manual">Manual setup on Mac</a><a href="#linux-launcher">Manual setup on Linux</a><a href="#folders">Your inputs persist; each session gets new results</a><a href="#setup-prompt">One prompt: let your agent install and connect</a><a href="#connect">Ask what is open</a></aside><article class="prose ai-prose">
+<main id="main" tabindex="-1"><div class="page-heading"><p class="eyebrow">07.A / EIGENVISTA FIELD MANUAL</p><h1>Connect the installed EigenVista app<span class="accent">.</span></h1></div><div class="article-layout"><aside class="toc" aria-label="On this page"><p class="eyebrow">On this page</p><a href="#agents">Choose the agent you already use</a><a href="#package">Check the compatible app package</a><a href="#manual">Manual setup on Mac</a><a href="#linux-launcher">Manual setup on Linux</a><a href="#windows-launcher">Manual setup on Windows</a><a href="#folders">Your inputs persist; each session gets new results</a><a href="#setup-prompt">One prompt: let your agent install and connect</a><a href="#connect">Ask what is open</a></aside><article class="prose ai-prose">
 <p class="lede">Use the connection tools already included in your package. Open its launcher yourself, or give your agent the setup prompt and let it handle the installation and connection.</p>
-<div class="notice"><strong>Use EigenVista 0.10.6 for Mac or Linux.</strong> Its connection helper, launcher, instructions, examples and palettes are included together. <a href="install.html">Download and install EigenVista</a>, then choose the setup method below. Check the included files when using an older or custom package. The Windows preview supports the GUI workflow.</div>
+<div class="notice"><strong>Use EigenVista 0.10.7 for Mac, Linux and Windows.</strong> Its connection helper, launcher, instructions, examples and palettes are included together. <a href="install.html">Download and install EigenVista</a>, then choose the setup method below. Check the included files when using an older or custom package.</div>
 
 <h2 id="agents">Choose the agent you already use</h2>
 <p>Your agent needs local terminal/file access and, to inspect exported pictures, an image viewer. A cloud-only chat without access to the computer running EigenVista cannot control its local app. Keep an existing working agent installation; choose only one if you need to install one.</p>
@@ -33,9 +33,9 @@
 <p class="small">Official agent setup links were checked on 16 November 2026. Sign-in and model choices belong to your agent; EigenVista does not manage them.</p>
 
 <h2 id="package">Check the compatible app package</h2>
-<p>Use the download for your operating system and CPU. No source checkout, compiler or separate MCP server is needed. <a href="#linux-launcher">Linux setup is below</a>; its launcher and helper have different locations from the Mac app.</p>
+<p>Use the download for your operating system and CPU. No source checkout, compiler or separate MCP server is needed. <a href="#linux-launcher">Linux setup is below</a>. <a href="#windows-launcher">Go to Windows setup</a>.</p>
 <h3>Mac package</h3>
-<p>Install the current EigenVista 0.10.6 Mac package from the <a href="https://github.com/uvar-apps/eigenvista/releases">official release page ↗</a>. Follow the <a href="install.html">normal Mac installation guide</a>. The connection tools below must be included:</p>
+<p>Install the current EigenVista 0.10.7 Mac package from the <a href="https://github.com/uvar-apps/eigenvista/releases">official release page ↗</a>. Follow the <a href="install.html">normal Mac installation guide</a>. The connection tools below must be included:</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Inside EigenVista.app</th><th scope="col">Purpose</th></tr></thead><tbody>
 <tr><td><code>Contents/MacOS/eigenvista-ctl</code></td><td>The prebuilt connection helper used by the agent.</td></tr>
 <tr><td><code>Contents/Resources/AI-connector/Start AI connection.command</code></td><td>The packaged launcher for an enabled session.</td></tr>
@@ -56,15 +56,29 @@
 <p>First follow <a href="install.html#linux">the Linux installation steps</a>. Keep the complete extracted package, including <strong>bin/</strong> and <strong>share/</strong>. Start the launcher from a terminal in your graphical Linux session. No Rust, Node.js or additional MCP server is required.</p>
 <div class="table-wrap"><table><thead><tr><th>Inside the Linux package</th><th>Purpose</th></tr></thead><tbody><tr><td><code>bin/eigenvista-ctl</code></td><td>The prebuilt helper your agent uses.</td></tr><tr><td><code>share/eigenvista/AI-connector/Start AI connection.sh</code></td><td>The packaged Bash launcher.</td></tr><tr><td><code>share/eigenvista/AI-connector/SKILL.md</code> and <code>reference.md</code></td><td>Standalone agent instructions, with no registration step.</td></tr><tr><td><code>share/eigenvista/AI-connector/examples/</code> and <code>palettes/</code></td><td>Examples and palettes the connected agent can use immediately.</td></tr></tbody></table></div>
 <p>For a package extracted in Downloads, run the following. If you extracted it elsewhere, use that directory instead. These commands work in Fish and Bash:</p>
-<div data-linux-launcher><pre class="wrap-code"><code>cd "$HOME/Downloads/EigenVista-0.10.6-linux-x86_64-20261125T094639Z-576e80e"
+<div data-linux-launcher><pre class="wrap-code"><code>cd "$HOME/Downloads/EigenVista-0.10.7-linux-x86_64-20261210T134524Z-bf8b9f4"
 "./share/eigenvista/AI-connector/Start AI connection.sh"</code></pre></div>
 <p>The file has its own Bash interpreter. Run it normally; do not source it into Fish. It opens one new connected EigenVista window, keeps existing windows alone, and prints a nonsecret session-note path. Keep that terminal open and give your agent the session-note path. Never paste the private connection file's contents.</p>
 <p>To choose a workspace and approve a separate existing molecular-data folder, run this from the extracted package directory:</p>
 <pre class="wrap-code"><code>"./share/eigenvista/AI-connector/Start AI connection.sh" --workspace "$HOME/Documents/EigenVista" --input "$HOME/molecules"</code></pre>
 <p>Approve only the folders you intend to use. With no options, the persistent workspace and fresh per-session results follow the layout below. The app still needs a graphical display when driven by an agent; a plain SSH session does not supply one.</p>
 
+
+<h2 id="windows-launcher">Manual setup on Windows</h2>
+<ol>
+  <li>Install <a href="install.html#windows">EigenVista for Windows 11 x64</a> and open the installation folder shown in Setup.</li>
+  <li>Open <strong>AI-connector</strong> and double-click <strong>Start AI connection.cmd</strong>. It starts a connected EigenVista window.</li>
+  <li>Keep the launcher terminal open. Give your agent the printed <strong>session-note.txt</strong> path. Keep the connection file’s contents private.</li>
+</ol>
+<p>Put your chosen files in <strong>Documents → EigenVista → Inputs</strong> in your Windows user profile. The bundled examples and palettes are also available. Each session has a fresh <strong>Results</strong> folder.</p>
+<details><summary>Use a different workspace or approve another folder</summary>
+<p>Open PowerShell in the installation folder and supply absolute paths to local directories. Choose an NTFS workspace.</p>
+<pre class="wrap-code"><code>&amp; .\eigenvista-ctl.exe launch --workspace "C:\path\to\EigenVista Workspace" --input "D:\Molecular Inputs"</code></pre>
+<p>Repeat <code>--input</code> for each additional folder you approve. Network paths and directory junctions are refused.</p></details>
+<p>Try asking your agent to open the bundled water calculation, make a line profile through its electron density, and save a CSV in Results. To export from the app, follow the <a href="reference-inspection.html#analysis-csv">analysis CSV steps</a>.</p>
+
 <h2 id="folders">Your inputs persist; each session gets new results</h2>
-<p>With no options, the launcher uses <code>~/Documents/EigenVista</code>:</p>
+<p>The launcher places the workspace in your Documents folder by default. On Windows it uses your Windows user profile.</p>
 <ul><li><code>Inputs/</code> is a persistent folder for molecular files you want the agent to use.</li><li><code>Sessions/session.XXXXXX/Results/</code> is a fresh results directory for each launch.</li><li>A private connection file lives in that session directory, outside Results. The launcher prints its filename and writes a nonsecret session note with the paths.</li><li>The bundled examples and palettes are available too. Ask the agent to use MatterViz Pastel; you do not need to load it manually.</li></ul>
 <p>Copy your chosen molecular files into Inputs, preserving originals. To allow another existing data folder, use the launcher's repeatable <code>--input</code> option or ask the agent to set up that approved folder for you. A different <code>--workspace</code> chooses the persistent base directory. Only approve the specific folders you want the agent to use.</p>
 <details><summary>On Mac: choose the workspace and another input folder</summary>
@@ -79,12 +93,13 @@
 <pre class="wrap-code"><code>Set up EigenVista so you can operate its desktop window for me.
 Use the installed application and the connection tools packaged with it.
 
-Check my operating system and CPU, then find EigenVista in Applications or the
-location I supplied. If I need a compatible app, I authorize downloading and
+Check my operating system and CPU, then find my installed copy of EigenVista or
+use the location I supplied. If I need a compatible app, I authorize downloading and
 installing the appropriate binary package from https://github.com/uvar-apps/eigenvista/releases
-into a location I can write. Use the current 0.10.6 Apple Silicon Mac
-package or the CachyOS-tested Linux x86_64 package. Preserve existing app copies
-and retain the complete downloaded package. If no compatible package is available,
+into a location I can write. Use the current 0.10.7 Apple Silicon Mac
+package, the CachyOS-tested Linux x86_64 package, or the Windows 11 x64 installer.
+Preserve existing app copies and retain the complete downloaded package.
+Ask before upgrading an existing Windows installation. If no compatible package is available,
 explain that clearly, show me the official release page and stop the setup.
 
 Check that the package includes its connection helper, standalone instructions
@@ -93,7 +108,11 @@ and packaged launcher. On Mac these are inside EigenVista.app; use
 share/eigenvista/AI-connector/Start AI connection.sh. Run that Bash launcher
 normally from Fish rather than sourcing it. Check the Linux runtime requirements
 and that a graphical display is available. Ask before installing system libraries,
-changing drivers or setting up a display. Do not compile the application.
+changing drivers or setting up a display.
+On Windows, run "Start AI connection.cmd" in the installation folder's
+AI-connector subfolder. Use the current Windows account and a local NTFS
+workspace. Ask if Windows requires me to approve the installer.
+Use the prebuilt package.
 
 Read the standalone instructions in the package's AI-connector folder. If you
 need their public copies, use
@@ -122,6 +141,6 @@ agent/model account settings unchanged.</code></pre>
 <p>Once setup finishes, ask the agent to tell you what molecule is open, what supplied orbitals or densities are available, and whether there is unsaved work. Continue with ordinary requests in the <a href="ai-guide.html">interaction guide</a>.</p>
 <div class="next-step"><span>Next</span><a href="ai-guide.html">What to ask your agent →</a></div>
 </article></div></main>
-<footer class="footer"><div><a class="footer-brand" href="./">EigenVista</a><p>Molecular structures. Quantum fields. Your perspective.</p><p class="site-attribution">Author: Ugo Varetto<br>Copyright (c) 2026 - Ugo Varetto</p></div><div><span data-application-status>v0.10.6 / DEVELOPMENT PREVIEW</span><a href="install.html">Download &amp; install</a><a href="https://github.com/uvar-apps/eigenvista">Source &amp; issues ↗</a><a href="https://github.com/uvar-apps/eigenvista/releases">Release history ↗</a></div><div><a href="about.html#citation">Cite EigenVista</a><a href="about.html#credits">Data &amp; image credits</a><a href="LICENSE.txt">GPL-2.0-or-later</a><a href="https://uvar-apps.github.io/sesmesh/">Also by uvar-apps: Sesmesh ↗</a></div></footer>
+<footer class="footer"><div><a class="footer-brand" href="./">EigenVista</a><p>Molecular structures. Quantum fields. Your perspective.</p><p class="site-attribution">Author: Ugo Varetto<br>Copyright (c) 2026 - Ugo Varetto</p></div><div><span data-application-status>v0.10.7 / DEVELOPMENT PREVIEW</span><a href="install.html">Download &amp; install</a><a href="https://github.com/uvar-apps/eigenvista">Source &amp; issues ↗</a><a href="https://github.com/uvar-apps/eigenvista/releases">Release history ↗</a></div><div><a href="about.html#citation">Cite EigenVista</a><a href="about.html#credits">Data &amp; image credits</a><a href="LICENSE.txt">GPL-2.0-or-later</a><a href="https://uvar-apps.github.io/sesmesh/">Also by uvar-apps: Sesmesh ↗</a></div></footer>
 <dialog class="search-dialog" data-search-dialog aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Find a topic</h2><button type="button" data-search-close aria-label="Close search">Close ×</button></div><label for="site-search">Search the manual, tutorials and installation guide</label><input id="site-search" type="search" placeholder="Try orbitals, AO or cube" autocomplete="off"><p class="small" data-search-status role="status">Type to search.</p><ul data-search-results></ul></dialog>
 </body></html>

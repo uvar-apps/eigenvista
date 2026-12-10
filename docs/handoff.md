@@ -6,11 +6,35 @@ The release incorporates the Windows AI connector and native analysis CSV
 export merged in [PR #123](https://github.com/uvar-apps/eigenvista/pull/123),
 plus the Windows installer and native unsaved-changes confirmation from
 [PR #122](https://github.com/uvar-apps/eigenvista/pull/122).
-Build the Apple Silicon Mac ZIP, CachyOS x86_64 tarball and Windows 11 x64
-NSIS installer from the same clean 0.10.7 source. See the
-[release notes](releases/0.10.7.md) and [tracking issue](https://github.com/uvar-apps/eigenvista/issues/124).
-Citation uses the project concept DOI until a version-specific DOI is supplied.
-The metabox run below qualified the merged code in a 0.10.6 tester build.
+The Mac ZIP, CachyOS x86_64 tarball and Windows 11 x64 NSIS installer
+were built clean from source `bf8b9f489867e0a3486dbd4bb880fe6d83ed8793`.
+The [release notes](releases/0.10.7.md) identify the exact downloads and
+[#124](https://github.com/uvar-apps/eigenvista/issues/124) tracks publication.
+The citation uses the Zenodo concept DOI pending a version-specific DOI.
+
+- Mac ZIP SHA-256 `b140c697e684b33ff7b3d66f0cf184cc1480084b0ee250672071d813253450bf`.
+- CachyOS tarball SHA-256 `e00464709b805c30752fc3c406bf9dd502ed198f415c5072b2affa3be2fcf3cc`.
+- Windows installer SHA-256 `286c941b8ae0b07aa967ccc79eaac9c5ce394b1fac172310229bad03b7caddd0`.
+
+Both extracted Mac and Linux apps passed 20 connector calls and four PNG
+checks. Linux used an authenticated isolated X11 software-rendered display.
+Metabox verified 62 installed resources and the three Windows executables.
+It exercised both launcher modes, opened a Cube, created a seven-sample profile,
+and wrote CSV, PNG and a native document through the connector. The real native
+Save dialog wrote byte-identical 2,844-byte CSV and preserved it on a second
+export. Both installer runs removed the owned connection file and uninstalled.
+The locked Windows suite passed 366 tests. All 14 desktop tests and strict
+Windows connector Clippy also passed.
+
+The locked Rust suites, strict workspace Clippy, desktop, production builds
+and applicable packaging tests passed on macOS and CachyOS. Chromium and WebKit
+covered 774 application cases on each host. The dense Linux WebKit palette case
+timed out in the parallel run and passed in isolation. The website passed
+28 pages with 1,157 local references and 168 Chromium/WebKit route and viewport
+checks. It shows the Windows AI and CSV workflows and exact release links.
+Lab evidence and local copies of the assets live under `tmp/release-0.10.7/`.
+The Mac preview is ad-hoc signed, Linux targets CachyOS and the Windows preview
+is unsigned and qualified on Windows 11 x64 with WebView2 and NTFS.
 
 ## Windows AI connector and analysis CSV — 10 December 2026 (#120)
 

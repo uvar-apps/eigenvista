@@ -149,31 +149,31 @@
       "file": "eigenvista-control/SKILL.md",
       "source": "skills/eigenvista-control/SKILL.md",
       "bytes": 7079,
-      "sha256": "34268a90392dda4a42a59477b0b33b0720300e3e683f5bbd8eea850410b66fe1"
+      "sha256": "91a8c008c25fbc238b8325f44e96f71ffd0f0e75aa7b4bb4af2d702d9ecb7e2d"
     },
     {
       "file": "eigenvista-control/reference.md",
       "source": "skills/eigenvista-control/reference.md",
-      "bytes": 40559,
-      "sha256": "8367aafaa85779d954bac33ed4e62c3dbeaf63967012741f90cb63f2b98b8cb8"
+      "bytes": 41109,
+      "sha256": "ecad0f55da7d3eeaf5436eb99a3f35168611ac7b62f54e98cdfae3a826e4f6c9"
     },
     {
       "file": "eigenvista-control/README.md",
       "source": "docs/ai-connector.md",
-      "bytes": 21796,
-      "sha256": "f178f0548c2a690946b3f048bb3071787663a2eded031e9dfb5481f85f6f879d"
+      "bytes": 22213,
+      "sha256": "37af3c003763a1bef27b523a71b235097e58ea7fe2d094bc6b6f63c21d80782f"
     },
     {
       "file": "eigenvista-control/allocation-policy.md",
       "source": "docs/allocation-policy.md",
       "bytes": 3935,
-      "sha256": "eb2fc0a77be0a7da4e9aeb4d73c9a8ccb22284738ec5333a707d98d59175758a"
+      "sha256": "3c70935217be45802d5c960ba86fcd6caca3eb62f0ac4c4082dd443912200425"
     },
     {
       "file": "eigenvista-control/linux.md",
       "source": "docs/linux.md",
       "bytes": 8917,
-      "sha256": "76eba87213cc1872f4b405e114814c47ae48e49f2741e78ba5d9aa59288a5804"
+      "sha256": "73968988c9d95eb2525d9401e7fdeb0316b8adac281de895ad1251714a060a37"
     }
   ]
 }
