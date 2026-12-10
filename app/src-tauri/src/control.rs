@@ -226,10 +226,10 @@ pub async fn control_write_csv(
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     use crate::native_transfer::{ControlSaveMetadata, Transfer, decode_body};
 
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     fn raw_transfer(
         path: &std::path::Path,
         protected: &[String],
@@ -257,7 +257,7 @@ mod tests {
         root.canonicalize().unwrap()
     }
 
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     #[test]
     fn raw_save_command_writer_keeps_scopes_source_protection_and_atomic_no_clobber() {
         let root = raw_save_test_root();
@@ -309,9 +309,10 @@ mod tests {
         );
         assert_eq!(std::fs::read(source).unwrap(), bytes);
         assert_eq!(std::fs::read_dir(&root).unwrap().count(), 2);
+        drop(files);
         std::fs::remove_dir_all(root).unwrap();
     }
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     #[test]
     fn unsupported_scoped_control_rejects_root_without_writing() {
         let root = raw_save_test_root();

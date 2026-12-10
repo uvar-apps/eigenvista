@@ -14,3 +14,13 @@ pub(crate) fn random_hex(bytes: usize) -> Result<String, RpcError> {
         .map_err(|_| RpcError::new(-32006, "io_error", "System randomness unavailable"))?;
     Ok(random.iter().map(|byte| format!("{byte:02x}")).collect())
 }
+
+#[cfg(windows)]
+mod windows_descriptor;
+#[cfg(windows)]
+mod windows_fs;
+
+#[cfg(windows)]
+mod windows_launcher;
+#[cfg(windows)]
+pub use windows_launcher::launch_installed;

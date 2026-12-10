@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+#[cfg(unix)]
+use std::fs::{self, OpenOptions};
 use std::{
     collections::HashMap,
-    fs::{self, OpenOptions},
     io::{Read, Write},
     net::{SocketAddr, TcpListener, TcpStream},
     path::{Path, PathBuf},
@@ -57,27 +58,21 @@ pub struct Connection {
 
 impl Connection {
     pub fn load(path: &Path) -> Result<Self, RpcError> {
-        let metadata = fs::symlink_metadata(path).map_err(RpcError::io)?;
-        if !metadata.is_file() {
-            return Err(RpcError::new(
-                -32007,
-                "scope_denied",
-                "Connection must be a regular private file",
-            ));
-        }
         #[cfg(unix)]
-        {
+        let mut file = {
             use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
-            if metadata.permissions().mode() & 0o077 != 0
+            let metadata = fs::symlink_metadata(path).map_err(RpcError::io)?;
+            if !metadata.is_file()
+                || metadata.permissions().mode() & 0o077 != 0
                 || metadata.uid() != unsafe { libc::geteuid() }
             {
                 return Err(RpcError::new(
                     -32007,
                     "scope_denied",
-                    "Connection file must belong to the current user and have mode 0600",
+                    "Connection file must be regular, belong to the current user and have mode 0600",
                 ));
             }
-            let mut file = OpenOptions::new()
+            let file = OpenOptions::new()
                 .read(true)
                 .custom_flags(libc::O_NOFOLLOW)
                 .open(path)
@@ -90,6 +85,12 @@ impl Connection {
                     "Connection file changed while opening",
                 ));
             }
+            file
+        };
+        #[cfg(windows)]
+        let mut file = crate::windows_descriptor::load(path)?;
+        #[cfg(any(unix, windows))]
+        {
             let bytes = crate::buffer::read(&mut file)?;
             let connection: Self = serde_json::from_slice(&bytes).map_err(|_| {
                 RpcError::new(-32600, "invalid_request", "Invalid connection descriptor")
@@ -97,12 +98,13 @@ impl Connection {
             connection.validate()?;
             Ok(connection)
         }
-        #[cfg(not(unix))]
+        #[cfg(not(any(unix, windows)))]
         {
+            let _ = path;
             Err(RpcError::new(
                 -32010,
                 "unsupported",
-                "Private local control descriptors are currently qualified on Unix only",
+                "Private local control is unavailable on this platform",
             ))
         }
     }
@@ -157,13 +159,13 @@ impl Broker {
         path: &Path,
         dispatch: impl Fn(ControlRequest) -> Result<(), RpcError> + Send + Sync + 'static,
     ) -> Result<Self, RpcError> {
-        #[cfg(not(unix))]
+        #[cfg(not(any(unix, windows)))]
         return Err(RpcError::new(
             -32010,
             "unsupported",
-            "Private local control is currently qualified on Unix only",
+            "Private local control is unavailable on this platform",
         ));
-        #[cfg(unix)]
+        #[cfg(any(unix, windows))]
         {
             let socket =
                 TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).map_err(RpcError::io)?;
@@ -204,7 +206,10 @@ impl Broker {
                         }
                     }
                 })
-                .map_err(RpcError::io)?;
+                .map_err(|error| {
+                    remove_descriptor(path, &connection);
+                    RpcError::io(error)
+                })?;
             Ok(Self {
                 state,
                 connection,
@@ -262,12 +267,7 @@ impl Drop for Broker {
         if let Some(handle) = self.listener.take() {
             let _ = handle.join();
         }
-        if let Ok(connection) = Connection::load(&self.descriptor)
-            && connection.instance_id == self.connection.instance_id
-            && connection.token == self.connection.token
-        {
-            let _ = fs::remove_file(&self.descriptor);
-        }
+        remove_descriptor(&self.descriptor, &self.connection);
     }
 }
 
@@ -586,6 +586,22 @@ fn serve(mut stream: TcpStream, token: &str, state: &Arc<State>) {
     }
 }
 
+#[cfg(windows)]
+use crate::windows_descriptor::{remove as remove_descriptor, write as write_descriptor};
+
+#[cfg(unix)]
+fn remove_descriptor(path: &Path, expected: &Connection) {
+    if let Ok(connection) = Connection::load(path)
+        && connection.instance_id == expected.instance_id
+        && connection.token == expected.token
+    {
+        let _ = fs::remove_file(path);
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
+fn remove_descriptor(_: &Path, _: &Connection) {}
+
 #[cfg(unix)]
 fn write_descriptor(path: &Path, connection: &Connection) -> Result<(), RpcError> {
     use std::os::unix::fs::OpenOptionsExt;
@@ -627,6 +643,8 @@ fn write_descriptor(path: &Path, connection: &Connection) -> Result<(), RpcError
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
+    use std::fs;
 
     #[test]
     fn progressing_frame_outlives_a_single_idle_interval() {
@@ -647,7 +665,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     fn departed_client_request_is_released_when_frontend_completes() {
         let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../tmp")
@@ -656,6 +674,7 @@ mod tests {
                 crate::random_hex(8).unwrap()
             ));
         fs::create_dir_all(&directory).unwrap();
+        let directory = directory.canonicalize().unwrap();
         let (dispatched, received) = mpsc::channel();
         let broker = Broker::start(&directory.join("connection.json"), move |request| {
             dispatched.send(request).unwrap();
@@ -679,7 +698,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     fn unsupported_broker_start_leaves_no_descriptor() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../tmp")

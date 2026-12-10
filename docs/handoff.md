@@ -1,5 +1,49 @@
 # Development handoff
 
+## Windows AI connector and analysis CSV — 10 December 2026 (#120)
+
+The Windows follow-up uses branch `codex/windows-ai-connector` from
+`63e6073298c40a8e55c930faa779516b6d64b447`. The Windows installer adds
+the native helper and **Start AI connection.cmd**. The launcher creates
+a private session, prints a nonsecret session-note path and starts one
+connected app. The [Windows guide](windows.md) covers the local package
+command, normal Windows setup and analysis CSV export.
+
+The broker still authenticates requests on loopback. Windows connection
+files are created with a protected current-user ACL before the token is
+written, and the helper checks the ACL of the opened file. Scoped I/O
+opens components relative to pinned directory handles, refuses reparse
+points and streams, and protects imported names and file identities.
+Exports are written to a staged file and published atomically. Default
+exports refuse existing destinations. Explicit replacement uses Windows
+rename semantics that preserve the old handle for readers sharing delete.
+
+On metabox, the first installed connector-enabled package verified 62
+resources and all three native executables. The helper opened a Cube,
+generated a seven-sample profile, wrote its CSV, native document and PNG,
+and rejected an export outside the granted roots. The actual Windows Save
+dialog wrote byte-identical 2,844-byte CSV and refused a second export
+to the same path. The viewer closed normally, removed the private
+descriptor and uninstalled per user. The Windows connector tests covered
+ACL refusal, junctions, alternate streams, hard links and concurrent
+atomic publication. Strict Windows connector Clippy and the full locked
+Windows Rust suite passed. All 14 desktop tests passed after releasing
+the scoped directory handle before deleting their fixture. The final
+installer build verified its source manifest and repeated the installed
+connector and native CSV workflow. The installed **Start AI connection.cmd**
+also connected with the normal Windows user profile and removed its private
+connection file on exit. The unsigned tester installer and companions are in `tmp/windows-ai-connector/preview/` on the Mac. Its SHA-256
+is `1d2edbf4f7763b35d14e3b44c9da15746de702d954452246f6444656483bf5ac`.
+
+On macOS and CachyOS the locked Rust, strict Clippy, desktop, production
+frontend and packaging checks passed. Chromium and WebKit covered all
+774 cases on each host. CachyOS WebKit ran the dense 1AON palette case
+in isolation. The extracted Mac and Linux apps passed 19 and 20 connector
+calls respectively and four PNG checks each. The final shared connector
+and desktop tests passed after the test-only timing and cleanup changes.
+Evidence is in `tmp/windows-ai-connector/` on the three test hosts.
+The public 0.10.6 Windows prerelease installer predates this follow-up.
+
 ## Windows 11 x64 port — 10 December 2026 (#120)
 
 [Issue #120](https://github.com/uvar-apps/eigenvista/issues/120) tracks a
@@ -113,9 +157,7 @@ platform package. Static checks and all 168 Chromium/WebKit website
 route and viewport checks passed. Publication evidence is in
 `tmp/windows-public-0.10.6/` on the Mac.
 
-Keep the Windows AI connector and desktop analysis CSV export open under
-#120. Both need Windows scoped file access, and the connector also needs
-private descriptor ACLs.
+The first Windows installer preceded the connector and analysis CSV follow-up documented above.
 
 ## EigenVista 0.10.6 — 25 November 2026 (#117)
 

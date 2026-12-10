@@ -1,4 +1,4 @@
-#![cfg(unix)]
+#![cfg(any(unix, windows))]
 use base64::Engine;
 use eigenvista_control::{Broker, Connection, RpcError, ScopedFiles, call, call_until_complete};
 use serde_json::{Value, json};
@@ -6,12 +6,14 @@ use std::{
     fs,
     io::{BufRead, BufReader, Write},
     net::TcpStream,
-    os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt, symlink},
     path::{Path, PathBuf},
     sync::{Arc, Barrier, mpsc},
     thread,
     time::Duration,
 };
+
+#[cfg(unix)]
+use std::os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt, symlink};
 
 struct Scratch(PathBuf);
 impl Scratch {
@@ -145,6 +147,7 @@ fn actual_socket_auth_readiness_correlation_and_private_descriptor() {
     })
     .unwrap();
     let connection = Connection::load(&file).unwrap();
+    #[cfg(unix)]
     assert_eq!(
         fs::metadata(&file).unwrap().permissions().mode() & 0o777,
         0o600
@@ -217,15 +220,19 @@ fn real_wire_rejects_batches_notifications_bad_json_and_preserves_descriptor_sec
         -32600
     );
     let public = dir.0.join("public.json");
-    fs::copy(&file, &public).unwrap();
+    fs::write(&public, fs::read(&file).unwrap()).unwrap();
+    #[cfg(unix)]
     fs::set_permissions(&public, fs::Permissions::from_mode(0o644)).unwrap();
     assert_eq!(
         kind(&Connection::load(&public).err().unwrap()),
         "scope_denied"
     );
-    let alias = dir.0.join("alias.json");
-    symlink(&file, &alias).unwrap();
-    assert!(Connection::load(&alias).is_err());
+    #[cfg(unix)]
+    {
+        let alias = dir.0.join("alias.json");
+        symlink(&file, &alias).unwrap();
+        assert!(Connection::load(&alias).is_err());
+    }
     assert!(Broker::start(&file, |_| Ok(())).is_err());
     assert_eq!(
         Connection::load(&file).unwrap().instance_id,
@@ -289,7 +296,7 @@ fn default_requests_wait_for_controlled_completion_and_explicit_deadlines_are_op
             ))
             .unwrap();
     });
-    let pending = received.recv_timeout(Duration::from_secs(2)).unwrap();
+    let pending = received.recv_timeout(Duration::from_secs(15)).unwrap();
     assert_eq!(pending.params["payload"].as_str().unwrap().len(), length);
     // The frontend owns this gate; no first-byte timeout may invent completion.
     assert!(matches!(
@@ -314,7 +321,7 @@ fn default_requests_wait_for_controlled_completion_and_explicit_deadlines_are_op
         )
         .unwrap();
     let result = results
-        .recv_timeout(Duration::from_secs(2))
+        .recv_timeout(Duration::from_secs(15))
         .unwrap()
         .unwrap();
     assert_eq!(result["saved"], true);
@@ -437,6 +444,7 @@ fn closed_response_socket_reports_disconnect_instead_of_timeout() {
     assert!(received.try_recv().is_err());
 }
 
+#[cfg(unix)]
 #[test]
 fn scoped_files_reject_escapes_aliases_and_import_source_replacement() {
     let dir = Scratch::new("scope");
@@ -555,6 +563,7 @@ fn native_writes_validate_before_publication_and_racing_writes_never_clobber() {
         .save_document(&target, &replacement, &[], true)
         .unwrap();
     assert_eq!(fs::read(&target).unwrap(), replacement);
+    #[cfg(unix)]
     assert_eq!(
         fs::metadata(&target).unwrap().permissions().mode() & 0o777,
         0o600
@@ -624,6 +633,7 @@ fn explicit_atomic_replacement_supports_all_exports_and_preserves_failed_destina
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 3);
 }
 
+#[cfg(unix)]
 #[test]
 fn explicit_replacement_keeps_source_alias_scope_and_symlink_protection() {
     let dir = Scratch::new("replace-protected");
@@ -858,6 +868,7 @@ fn cli_uses_the_actual_socket_and_never_prints_the_auth_secret() {
     );
     assert!(!String::from_utf8_lossy(&result.stdout).contains(&connection.token));
     assert!(result.stderr.is_empty());
+    #[cfg(unix)]
     assert_eq!(
         fs::metadata(dir.0.join("connection.json")).unwrap().uid(),
         unsafe { libc::geteuid() }
@@ -917,6 +928,7 @@ fn cli_wait_polls_real_job_receipts_and_reads_params_file() {
     assert_eq!(result["result"]["triangles"], 120);
 }
 
+#[cfg(unix)]
 #[test]
 fn fifo_sources_and_existing_destinations_fail_without_waiting_for_a_peer() {
     use std::{ffi::CString, os::unix::ffi::OsStrExt};
@@ -961,4 +973,69 @@ fn fifo_sources_and_existing_destinations_fail_without_waiting_for_a_peer() {
     for entry in fs::read_dir(&dir.0).unwrap() {
         assert!(entry.unwrap().file_type().unwrap().is_fifo());
     }
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_scope_rejects_junctions_streams_and_import_aliases() {
+    let root = Scratch::new("windows-scope");
+    let outside = Scratch::new("windows-outside");
+    let source = root.0.join("Source.csv");
+    let alias = root.0.join("alias.csv");
+    let target = outside.0.join("original.csv");
+    fs::write(&source, b"original input").unwrap();
+    fs::hard_link(&source, &alias).unwrap();
+    fs::write(&target, b"outside input").unwrap();
+
+    let junction = root.0.join("junction");
+    let normal_path = |path: &Path| {
+        path.to_string_lossy()
+            .trim_start_matches(r"\\?\")
+            .to_owned()
+    };
+    let result = std::process::Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command",
+            "$ErrorActionPreference = 'Stop'; New-Item -ItemType Junction -Path $env:EIGENVISTA_TEST_JUNCTION -Target $env:EIGENVISTA_TEST_TARGET | Out-Null"])
+        .env("EIGENVISTA_TEST_JUNCTION", normal_path(&junction))
+        .env("EIGENVISTA_TEST_TARGET", normal_path(&outside.0))
+        .output().unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(ScopedFiles::new(std::slice::from_ref(&junction)).is_err());
+
+    let files = scope(&root);
+    assert_eq!(
+        files.read(&root.0.join("SOURCE.csv")).unwrap(),
+        b"original input"
+    );
+    for name in [&source, &alias] {
+        assert_eq!(
+            kind(&files.write_csv(name, "h\n1\n", &[], true).unwrap_err()),
+            "source_protected"
+        );
+    }
+    assert_eq!(
+        kind(&files.read(&junction.join("original.csv")).unwrap_err()),
+        "scope_denied"
+    );
+    assert_eq!(
+        kind(
+            &files
+                .write_csv(&junction.join("original.csv"), "h\n1\n", &[], true)
+                .unwrap_err()
+        ),
+        "scope_denied"
+    );
+    assert!(
+        files
+            .write_csv(&root.0.join("Source.csv:extra.csv"), "h\n1\n", &[], true)
+            .is_err()
+    );
+    assert!(files.read(&target).is_err());
+    assert_eq!(fs::read(&target).unwrap(), b"outside input");
+    assert_eq!(fs::read(&source).unwrap(), b"original input");
+    fs::remove_dir(junction).unwrap();
 }

@@ -1,5 +1,10 @@
 # Use the installed EigenVista app with your agent
 
+For a connector-enabled Windows 11 x64 build, open
+`AI-connector\Start AI connection.cmd` in the installation folder. The
+[Windows setup guide](https://github.com/uvar-apps/eigenvista/blob/main/docs/windows.md#connect-an-ai-agent-on-windows)
+covers folder grants, the session note and native analysis CSV export.
+
 For the Linux x86_64 package, use the
 [Linux setup and connector instructions](https://uvar-apps.github.io/eigenvista/ai-install.html). Its launcher is
 `share/eigenvista/AI-connector/Start AI connection.sh` and its helper is
