@@ -96,10 +96,59 @@ Windows tests verified that Cancel preserves unsaved edits, Replace opens
 the chosen document, and the preview installs and uninstalls per user.
 The [handoff](handoff.md) records the build and test evidence.
 
-## Scope
+## Build a connector-enabled installer
 
-Windows port work starts with the viewer and the converter. In the 0.10.6
-source, the native AI connector's connection-file protection and scoped I/O
-are Unix-specific. The desktop analysis CSV export also uses that scoped
-writer. See [issue #120](https://github.com/uvar-apps/eigenvista/issues/120)
-for Windows equivalents and their acceptance checks.
+The original 0.10.6 Windows prerelease download contains the viewer and
+converter. To make a connector-enabled test build from this source, prepare
+MSVC, Rust and the frontend dependencies as above, then run these commands
+from the repository root.
+
+~~~powershell
+cargo install cargo-about --version 0.9.1 --features cli --locked
+npm.cmd --prefix app run package:windows
+~~~
+
+The local installer, checksum and build record are under
+`artifacts/distributions/`. The build record identifies the source revision
+and working-tree status and hashes the shipped executables and resources.
+
+## Connect an AI agent on Windows
+
+In a connector-enabled installation folder, open
+`AI-connector\Start AI connection.cmd`. It opens a separate EigenVista
+window and prints a path to a session note. Keep that window and its launcher
+terminal open. Give the note's filename to Codex, Claude Code, Pi, OpenCode
+or another local agent with terminal access.
+
+> Read this EigenVista session note and follow its packaged setup instructions.
+> Open the water example, create a line profile through the density, and save
+> the profile as a CSV in this session’s Results folder.
+
+The launcher uses `Documents\EigenVista` under your Windows user profile.
+It grants its `Inputs` folder, the bundled examples and palettes, and a fresh
+`Results` folder. Put your own molecular files in Inputs or run the helper
+from PowerShell with additional folders you explicitly approve.
+
+~~~powershell
+& .\eigenvista-ctl.exe launch --workspace "C:\path\to\EigenVista Workspace" --input "D:\Molecular Inputs"
+~~~
+
+Pass an absolute path on a local Windows drive for each directory. Choose a
+local NTFS workspace for the private session. Network paths, directory
+junctions and other reparse points are refused. The connector uses the existing
+authenticated loopback connection. Its descriptor is owned by your Windows
+account and has an explicit private ACL. Give the agent the note's path and
+keep the descriptor contents private.
+
+## Export an analysis CSV in the app
+
+Open a Molden or cube file. Choose **Fields → Quantitative field inspection**,
+create a probe, plane or line profile, then choose **Export analysis CSV**
+on the result. In the Windows Save dialog, select a new `.csv` filename.
+The viewer saves the generated rows, including units and provenance. To export
+through an agent, ask it to save the result in the session’s Results folder.
+
+The GUI and connector refuse to overwrite existing CSV files by default and
+protect imported inputs. The connector accepts explicit replacement for its
+export operations. It publishes complete files atomically within the approved
+directory. The NTFS preview is unsigned and was tested on Windows 11 x64.

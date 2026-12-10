@@ -94,8 +94,19 @@ fn run(args: Vec<String>) -> Result<Value, RpcError> {
 }
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(windows)]
+    if args.first().is_some_and(|arg| arg == "launch") {
+        if let Err(error) = eigenvista_control::launch_installed(&args[1..]) {
+            eprintln!("EigenVista AI connection: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if args == ["--help"] || args == ["-h"] {
         print!("{HELP}");
+        #[cfg(windows)]
+        println!("To start a connected Windows desktop session, use eigenvista-ctl launch --help.");
+
         return;
     }
     if args == ["--version"] {

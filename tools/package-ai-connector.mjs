@@ -177,3 +177,25 @@ export const stageAiConnector = ({
   );
   return verifyAiConnector({ bundle, environment });
 };
+
+/** Stage the native helper and public connector resources for NSIS. */
+export const stageWindowsAiConnector = ({ repositoryRoot, payload, client }) => {
+  const connector = path.join(payload, "AI-connector");
+  const destination = path.join(payload, "eigenvista-ctl.exe");
+  const resources = [
+    ...resourceFiles.filter(([, file]) => !file.endsWith(".command")),
+    ["tools/ai-connector/Start AI connection.cmd", "Start AI connection.cmd"],
+    ["docs/windows.md", "windows.md"],
+  ];
+  for (const file of [connector, destination])
+    if (exists(file)) throw Error("AI connector destination already exists: " + file);
+  regularFile(client);
+  for (const [source] of resources) regularFile(path.join(repositoryRoot, source));
+  fs.copyFileSync(client, destination, fs.constants.COPYFILE_EXCL);
+  fs.mkdirSync(connector);
+  for (const [source, relative] of resources) {
+    const file = path.join(connector, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.copyFileSync(path.join(repositoryRoot, source), file, fs.constants.COPYFILE_EXCL);
+  }
+};

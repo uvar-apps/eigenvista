@@ -10,52 +10,187 @@ pub struct FileReceipt {
 #[cfg(unix)]
 pub use unix::ScopedFiles;
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+#[path = "windows_files.rs"]
+mod windows;
+#[cfg(windows)]
+pub use windows::ScopedFiles;
+
+#[cfg(not(any(unix, windows)))]
 pub struct ScopedFiles;
-#[cfg(not(unix))]
+#[cfg(not(any(unix, windows)))]
 impl ScopedFiles {
     pub fn new(_: &[std::path::PathBuf]) -> Result<Self, RpcError> {
         Err(RpcError::new(
             -32010,
             "unsupported",
-            "Scoped control files are currently qualified on Unix only",
+            "Scoped control files are unavailable on this platform",
         ))
     }
-    pub fn read(&self, _: &std::path::Path) -> Result<Vec<u8>, RpcError> {
+
+    pub fn read(&self, _: &Path) -> Result<Vec<u8>, RpcError> {
         unreachable!()
     }
+
+    fn protect_hints(&self, _: &[String]) -> Result<(), RpcError> {
+        unreachable!()
+    }
+
+    fn write_atomic(&self, _: &Path, _: &[u8], _: bool) -> Result<FileReceipt, RpcError> {
+        unreachable!()
+    }
+}
+
+use base64::Engine;
+use std::path::Path;
+
+fn invalid(message: &str) -> RpcError {
+    RpcError::new(-32602, "invalid_params", message)
+}
+
+impl ScopedFiles {
     pub fn save_document(
         &self,
-        _: &std::path::Path,
-        _: &[u8],
-        _: &[String],
-        _: bool,
+        path: &Path,
+        bytes: &[u8],
+        protected_paths: &[String],
+        overwrite: bool,
     ) -> Result<FileReceipt, RpcError> {
-        unreachable!()
+        if !path.extension().is_some_and(|e| {
+            e.eq_ignore_ascii_case("eigenvista") || e.eq_ignore_ascii_case("molekel")
+        }) {
+            return Err(invalid("Save requires a .eigenvista filename"));
+        }
+        if bytes.is_empty() {
+            return Err(invalid("Empty native document"));
+        }
+        eigenvista_format::decode(bytes)
+            .map_err(|message| RpcError::new(-32602, "validation_error", message))?;
+        self.protect_hints(protected_paths)?;
+        self.write_atomic(path, bytes, overwrite)
+    }
+    /// Publish a generated CSV under the same pinned-root and
+    /// publication contract as native documents, never as an arbitrary writer.
+    pub fn write_csv(
+        &self,
+        path: &Path,
+        text: &str,
+        protected_paths: &[String],
+        overwrite: bool,
+    ) -> Result<FileReceipt, RpcError> {
+        if !path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("csv"))
+        {
+            return Err(invalid("Table export requires a .csv filename"));
+        }
+        if text.is_empty() || text.contains('\0') {
+            return Err(invalid("CSV must be nonempty UTF-8 without NUL"));
+        }
+        self.protect_hints(protected_paths)?;
+        self.write_atomic(path, text.as_bytes(), overwrite)
     }
     pub fn write_image(
         &self,
-        _: &std::path::Path,
-        _: &str,
-        _: bool,
+        path: &Path,
+        data_url: &str,
+        overwrite: bool,
     ) -> Result<FileReceipt, RpcError> {
-        unreachable!()
+        if !path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+        {
+            return Err(invalid("Image export requires a .png filename"));
+        }
+        let encoded = data_url
+            .strip_prefix("data:image/png;base64,")
+            .ok_or_else(|| invalid("Expected a PNG data URL"))?;
+        // Reserve from the actual encoded payload, not image dimensions or
+        // untrusted chunk declarations. The decoder still validates base64.
+        let capacity = encoded
+            .len()
+            .checked_div(4)
+            .and_then(|n| n.checked_add(1))
+            .and_then(|n| n.checked_mul(3))
+            .ok_or_else(|| invalid("PNG base64 size overflow"))?;
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(capacity).map_err(|_| {
+            RpcError::new(
+                -32005,
+                "allocation_failed",
+                "Cannot allocate PNG export buffer",
+            )
+        })?;
+        base64::engine::general_purpose::STANDARD
+            .decode_vec(encoded, &mut bytes)
+            .map_err(|_| invalid("Invalid PNG base64"))?;
+        validate_png(&bytes)?;
+        self.write_atomic(path, &bytes, overwrite)
     }
-    pub fn write_csv(
-        &self,
-        _: &std::path::Path,
-        _: &str,
-        _: &[String],
-        _: bool,
-    ) -> Result<FileReceipt, RpcError> {
-        unreachable!()
+}
+
+fn validate_png(bytes: &[u8]) -> Result<(), RpcError> {
+    if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err(invalid("Invalid PNG signature"));
     }
+    let mut offset = 8;
+    let mut ihdr = false;
+    let mut data = false;
+    while offset < bytes.len() {
+        let header_end = offset
+            .checked_add(8)
+            .ok_or_else(|| invalid("PNG offset overflow"))?;
+        let header = bytes
+            .get(offset..header_end)
+            .ok_or_else(|| invalid("Truncated PNG chunk"))?;
+        let length = u32::from_be_bytes(header[..4].try_into().unwrap()) as usize;
+        if length > 0x7fff_ffff {
+            return Err(invalid("Invalid PNG chunk length"));
+        }
+        let end = offset
+            .checked_add(12)
+            .and_then(|x| x.checked_add(length))
+            .filter(|x| *x <= bytes.len())
+            .ok_or_else(|| invalid("Truncated PNG data"))?;
+        let kind = &header[4..8];
+        let payload = &bytes[offset + 8..end - 4];
+        if crc32fast::hash(&bytes[offset + 4..end - 4])
+            != u32::from_be_bytes(bytes[end - 4..end].try_into().unwrap())
+        {
+            return Err(invalid("Invalid PNG checksum"));
+        }
+        if !ihdr {
+            if kind != b"IHDR" || length != 13 {
+                return Err(invalid("Missing PNG header"));
+            }
+            let width = u32::from_be_bytes(payload[..4].try_into().unwrap());
+            let height = u32::from_be_bytes(payload[4..8].try_into().unwrap());
+            // PNG stores nonzero dimensions in signed 31-bit fields.
+            if width == 0 || height == 0 || width > 0x7fff_ffff || height > 0x7fff_ffff {
+                return Err(invalid("Invalid PNG dimensions"));
+            }
+            ihdr = true;
+        } else if kind == b"IHDR" {
+            return Err(invalid("Repeated PNG header"));
+        }
+        if kind == b"IDAT" && length > 0 {
+            data = true;
+        }
+        if kind == b"IEND" {
+            return if length == 0 && end == bytes.len() && data {
+                Ok(())
+            } else {
+                Err(invalid("Incomplete PNG or trailing data"))
+            };
+        }
+        offset = end;
+    }
+    Err(invalid("PNG is missing its end marker"))
 }
 
 #[cfg(unix)]
 mod unix {
     use super::*;
-    use base64::Engine;
     use std::{
         collections::HashSet,
         ffi::{CString, OsStr},
@@ -118,9 +253,6 @@ mod unix {
 
     fn denied(message: &str) -> RpcError {
         RpcError::new(-32007, "scope_denied", message)
-    }
-    fn invalid(message: &str) -> RpcError {
-        RpcError::new(-32602, "invalid_params", message)
     }
     fn path_name(name: &OsStr) -> Result<CString, RpcError> {
         CString::new(name.as_bytes()).map_err(|_| invalid("Paths cannot contain NUL bytes"))
@@ -284,7 +416,7 @@ mod unix {
             protected.insert(parent.path, Some((metadata.dev(), metadata.ino())))?;
             Ok(bytes)
         }
-        fn protect_hints(&self, paths: &[String]) -> Result<(), RpcError> {
+        pub(super) fn protect_hints(&self, paths: &[String]) -> Result<(), RpcError> {
             let mut protected = self
                 .protected
                 .lock()
@@ -303,7 +435,7 @@ mod unix {
         }
         /// Stage complete bytes and publish within the pinned destination directory.
         /// Replacement is allowed only when the caller explicitly requested it.
-        fn write_atomic(
+        pub(super) fn write_atomic(
             &self,
             path: &Path,
             bytes: &[u8],
@@ -389,143 +521,6 @@ mod unix {
             unsafe { libc::unlinkat(parent.directory.as_raw_fd(), temporary.as_ptr(), 0) };
             result
         }
-        pub fn save_document(
-            &self,
-            path: &Path,
-            bytes: &[u8],
-            protected_paths: &[String],
-            overwrite: bool,
-        ) -> Result<FileReceipt, RpcError> {
-            if !path.extension().is_some_and(|e| {
-                e.eq_ignore_ascii_case("eigenvista") || e.eq_ignore_ascii_case("molekel")
-            }) {
-                return Err(invalid("Save requires a .eigenvista filename"));
-            }
-            if bytes.is_empty() {
-                return Err(invalid("Empty native document"));
-            }
-            eigenvista_format::decode(bytes)
-                .map_err(|message| RpcError::new(-32602, "validation_error", message))?;
-            self.protect_hints(protected_paths)?;
-            self.write_atomic(path, bytes, overwrite)
-        }
-        /// Publish a generated CSV under the same pinned-root and
-        /// publication contract as native documents, never as an arbitrary writer.
-        pub fn write_csv(
-            &self,
-            path: &Path,
-            text: &str,
-            protected_paths: &[String],
-            overwrite: bool,
-        ) -> Result<FileReceipt, RpcError> {
-            if !path
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("csv"))
-            {
-                return Err(invalid("Table export requires a .csv filename"));
-            }
-            if text.is_empty() || text.contains('\0') {
-                return Err(invalid("CSV must be nonempty UTF-8 without NUL"));
-            }
-            self.protect_hints(protected_paths)?;
-            self.write_atomic(path, text.as_bytes(), overwrite)
-        }
-        pub fn write_image(
-            &self,
-            path: &Path,
-            data_url: &str,
-            overwrite: bool,
-        ) -> Result<FileReceipt, RpcError> {
-            if !path
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("png"))
-            {
-                return Err(invalid("Image export requires a .png filename"));
-            }
-            let encoded = data_url
-                .strip_prefix("data:image/png;base64,")
-                .ok_or_else(|| invalid("Expected a PNG data URL"))?;
-            // Reserve from the actual encoded payload, not image dimensions or
-            // untrusted chunk declarations. The decoder still validates base64.
-            let capacity = encoded
-                .len()
-                .checked_div(4)
-                .and_then(|n| n.checked_add(1))
-                .and_then(|n| n.checked_mul(3))
-                .ok_or_else(|| invalid("PNG base64 size overflow"))?;
-            let mut bytes = Vec::new();
-            bytes.try_reserve_exact(capacity).map_err(|_| {
-                RpcError::new(
-                    -32005,
-                    "allocation_failed",
-                    "Cannot allocate PNG export buffer",
-                )
-            })?;
-            base64::engine::general_purpose::STANDARD
-                .decode_vec(encoded, &mut bytes)
-                .map_err(|_| invalid("Invalid PNG base64"))?;
-            validate_png(&bytes)?;
-            self.write_atomic(path, &bytes, overwrite)
-        }
-    }
-
-    fn validate_png(bytes: &[u8]) -> Result<(), RpcError> {
-        if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-            return Err(invalid("Invalid PNG signature"));
-        }
-        let mut offset = 8;
-        let mut ihdr = false;
-        let mut data = false;
-        while offset < bytes.len() {
-            let header_end = offset
-                .checked_add(8)
-                .ok_or_else(|| invalid("PNG offset overflow"))?;
-            let header = bytes
-                .get(offset..header_end)
-                .ok_or_else(|| invalid("Truncated PNG chunk"))?;
-            let length = u32::from_be_bytes(header[..4].try_into().unwrap()) as usize;
-            if length > 0x7fff_ffff {
-                return Err(invalid("Invalid PNG chunk length"));
-            }
-            let end = offset
-                .checked_add(12)
-                .and_then(|x| x.checked_add(length))
-                .filter(|x| *x <= bytes.len())
-                .ok_or_else(|| invalid("Truncated PNG data"))?;
-            let kind = &header[4..8];
-            let payload = &bytes[offset + 8..end - 4];
-            if crc32fast::hash(&bytes[offset + 4..end - 4])
-                != u32::from_be_bytes(bytes[end - 4..end].try_into().unwrap())
-            {
-                return Err(invalid("Invalid PNG checksum"));
-            }
-            if !ihdr {
-                if kind != b"IHDR" || length != 13 {
-                    return Err(invalid("Missing PNG header"));
-                }
-                let width = u32::from_be_bytes(payload[..4].try_into().unwrap());
-                let height = u32::from_be_bytes(payload[4..8].try_into().unwrap());
-                // PNG stores nonzero dimensions in signed 31-bit fields.
-                if width == 0 || height == 0 || width > 0x7fff_ffff || height > 0x7fff_ffff {
-                    return Err(invalid("Invalid PNG dimensions"));
-                }
-                ihdr = true;
-            } else if kind == b"IHDR" {
-                return Err(invalid("Repeated PNG header"));
-            }
-            if kind == b"IDAT" && length > 0 {
-                data = true;
-            }
-            if kind == b"IEND" {
-                return if length == 0 && end == bytes.len() && data {
-                    Ok(())
-                } else {
-                    Err(invalid("Incomplete PNG or trailing data"))
-                };
-            }
-            offset = end;
-        }
-        Err(invalid("PNG is missing its end marker"))
     }
 
     #[cfg(test)]
