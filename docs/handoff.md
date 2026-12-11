@@ -10,7 +10,10 @@ The Mac ZIP, CachyOS x86_64 tarball and Windows 11 x64 NSIS installer
 were built clean from source `bf8b9f489867e0a3486dbd4bb880fe6d83ed8793`.
 The [release notes](releases/0.10.7.md) identify the exact downloads and
 [#124](https://github.com/uvar-apps/eigenvista/issues/124) tracks publication.
-The citation uses the Zenodo concept DOI pending a version-specific DOI.
+The 0.10.7 version citation was updated on 11 December 2026.
+[Zenodo DOI 10.5281/zenodo.25076866](https://doi.org/10.5281/zenodo.25076866).
+The citation update passed all 28 static page and 168 browser route checks.
+The package identities and historical citations are preserved.
 
 - Mac ZIP SHA-256 `b140c697e684b33ff7b3d66f0cf184cc1480084b0ee250672071d813253450bf`.
 - CachyOS tarball SHA-256 `e00464709b805c30752fc3c406bf9dd502ed198f415c5072b2affa3be2fcf3cc`.

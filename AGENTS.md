@@ -6,8 +6,8 @@ This release brings the opt-in local AI connector and native analysis CSV export
 to Windows 11 x64. The same source revision builds the Mac, Linux and Windows
 packages. Consult the [0.10.7 release notes](docs/releases/0.10.7.md),
 [Windows guide](docs/windows.md) and [living handoff](docs/handoff.md) for
-packaging and verification. The Zenodo concept DOI identifies the project.
-The version-specific 0.10.6 DOI below remains tied to its original record.
+packaging and verification. Cite the 0.10.7 archive using its
+[Zenodo DOI 10.5281/zenodo.25076866](https://doi.org/10.5281/zenodo.25076866).
 
 ## EigenVista 0.10.6 (#117)
 

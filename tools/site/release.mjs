@@ -1,7 +1,7 @@
 // Download facts from the qualified 0.10.7 packages.
 export const release = Object.freeze({
   "version": "0.10.7",
-  "doi": "10.5281/zenodo.24246123",
+  "doi": "10.5281/zenodo.25076866",
   "source": "bf8b9f489867e0a3486dbd4bb880fe6d83ed8793",
   "url": "https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7",
   "base": "https://github.com/uvar-apps/eigenvista/releases/download/v0.10.7/",

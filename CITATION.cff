@@ -7,7 +7,7 @@ authors:
     given-names: Ugo
 version: "0.10.7"
 date-released: "2026-12-10"
-doi: 10.5281/zenodo.24246123
+doi: 10.5281/zenodo.25076866
 url: "https://uvar-apps.github.io/eigenvista/"
 repository-code: "https://github.com/uvar-apps/eigenvista"
 license: GPL-2.0-or-later

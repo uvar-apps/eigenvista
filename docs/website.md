@@ -10,8 +10,8 @@ and quantitative-field tutorial show where to export CSV and how to choose
 the destination in the Windows Save dialog.
 
 The release metadata uses the three qualified builds from the same source
-tag. The About page links the 0.10.7 GitHub release and the project concept DOI,
-and retains the distinct DOI for the 0.10.6 Zenodo archive.
+tag. The About page cites the 0.10.7 Zenodo archive and preserves the
+project concept DOI and historical 0.10.6 citation. [Zenodo DOI 10.5281/zenodo.25076866](https://doi.org/10.5281/zenodo.25076866)
 
 ## Windows 0.10.6 download · 10 December 2026 (#120)
 

@@ -6,6 +6,7 @@ The release includes the Windows AI connector and native analysis CSV
 export implemented in [PR #123](https://github.com/uvar-apps/eigenvista/pull/123).
 See the [0.10.7 release notes](releases/0.10.7.md) and [Windows guide](windows.md)
 for the current downloads, analysis workflow and platform qualifications.
+[Zenodo DOI 10.5281/zenodo.25076866](https://doi.org/10.5281/zenodo.25076866)
 
 ## Windows 11 x64 preview · 10 December 2026 (#120)
 

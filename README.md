@@ -135,8 +135,8 @@ documentation and gallery.
 ## Cite EigenVista
 
 Varetto, U. (2026). *EigenVista: molecular and quantum chemistry visualization*
-(Version 0.10.7) [Computer software]. GitHub.
-[Version 0.10.7 release](https://github.com/uvar-apps/eigenvista/releases/tag/v0.10.7)
+(Version 0.10.7) [Computer software]. Zenodo.
+[Zenodo DOI 10.5281/zenodo.25076866](https://doi.org/10.5281/zenodo.25076866)
 
 Machine-readable metadata is in [CITATION.cff](CITATION.cff). The
 [concept DOI 10.5281/zenodo.24246123](https://doi.org/10.5281/zenodo.24246123)
